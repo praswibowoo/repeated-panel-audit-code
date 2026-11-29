@@ -93,8 +93,8 @@ def empty_summary(papers: list[str] | None = None) -> dict:
         "positive_fraction": None,
         "positive_unit": "papers",
         "iqr_unit": "per_paper_log_values",
-        "n_boot": CONDITIONAL_BOOTSTRAPS,
-        "seed": SEED,
+        "n_boot": 0,
+        "seed": None,
     }
 
 
@@ -140,7 +140,7 @@ def two_level_log_bootstrap(
     if not papers:
         result = empty_summary(papers)
         result.update({
-            "n_boot": TWO_LEVEL_BOOTSTRAPS,
+            "n_boot": 0,
             "resamples_control_drifts": True,
             "fixed_control_medians": [control],
             "positive_unit": "bootstrap_replicates",
@@ -354,14 +354,15 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
                 row.update(flatten_summary(values))
                 rows.append(row)
 
+    canonical = summary["methods"][summary["canonical_method"]]
     for contrast, item in summary["primary_donor_count"].items():
         for set_id, groups in item["strata"].items():
             for donor_group, values in groups.items():
                 row = {
                     "record_type": "donor_conditional",
-                    "method": "primary_2d_pca",
-                    "corpus": "primary",
-                    "draws": 100,
+                    "method": summary["canonical_method"],
+                    "corpus": canonical["corpus"],
+                    "draws": canonical["draws"],
                     "set": set_id,
                     "contrast": contrast,
                     "donor_count_stratum": donor_group,
@@ -374,9 +375,9 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
     for contrast, values in summary["primary_two_level_log"].items():
         row = {
             "record_type": "two_level",
-            "method": "primary_2d_pca",
-            "corpus": "primary",
-            "draws": 100,
+            "method": summary["canonical_method"],
+            "corpus": canonical["corpus"],
+            "draws": canonical["draws"],
             "set": "all_bstudy_eligible",
             "contrast": contrast,
             "donor_count_stratum": "",
@@ -386,29 +387,44 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         row.update(flatten_summary(values))
         rows.append(row)
 
-    for set_id, contrasts in summary["primary_100_vs_500"]["sets"].items():
-        for contrast, values in contrasts.items():
-            rows.append({
-                "record_type": "convergence",
-                "method": "primary_2d_pca",
-                "corpus": "primary",
-                "draws": 100,
-                "set": set_id,
-                "contrast": contrast,
-                "donor_count_stratum": "",
-                "donor_count_field": "",
-                "summary_statistic": "observed_median_comparison",
-                "n": values["n_100"],
-                "log_median": values["log_median_100"],
-                "positive_n": values["positive_n_100"],
-                "positive_fraction": values["positive_fraction_100"],
-                "comparison_draws": 500,
-                "comparison_n": values["n_500"],
-                "comparison_log_median": values["log_median_500"],
-                "comparison_positive_n": values["positive_n_500"],
-                "comparison_positive_fraction": values["positive_fraction_500"],
-                "delta_log_median_500_minus_100": values["delta_log_median_500_minus_100"],
-            })
+    comparisons = summary["primary_100_vs_500"]["comparison"]
+    for comparison_label, comparison in comparisons.items():
+        if comparison_label in {"canonical", "canonical_draws"}:
+            continue
+        for set_id, contrasts in comparison["sets"].items():
+            for contrast, values in contrasts.items():
+                rows.append({
+                    "record_type": "convergence",
+                    "method": "primary_2d_pca",
+                    "corpus": "primary",
+                    "draws": values["base_draws"],
+                    "set": set_id,
+                    "contrast": contrast,
+                    "donor_count_stratum": "",
+                    "donor_count_field": "",
+                    "summary_statistic": "observed_median_comparison",
+                    "n": values["n"],
+                    "log_median": values["log_median_base"],
+                    "positive_n": values["positive_n_base"],
+                    "positive_fraction": (
+                        values["positive_n_base"] / values["n"] if values["n"] else None
+                    ),
+                    "comparison_label": comparison_label,
+                    "comparison_draws": values["extended_draws"],
+                    "comparison_n": values["n"],
+                    "comparison_log_median": values["log_median_extended"],
+                    "comparison_positive_n": values["positive_n_extended"],
+                    "comparison_positive_fraction": (
+                        values["positive_n_extended"] / values["n"] if values["n"] else None
+                    ),
+                    "delta_log_median": values["delta_log_median"],
+                    "median_absolute_per_paper_shift": values["median_absolute_per_paper_shift"],
+                    "maximum_absolute_per_paper_shift": values["maximum_absolute_per_paper_shift"],
+                    "median_signed_per_paper_shift": values["median_signed_per_paper_shift"],
+                    "delta_log_median_500_minus_100": (
+                        values["delta_log_median"] if comparison_label == "100_vs_500" else None
+                    ),
+                })
 
     preferred = [
         "record_type", "method", "corpus", "draws", "set", "contrast",
@@ -416,9 +432,12 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         "raw_median", "raw_iqr_lo", "raw_iqr_hi", "log_median",
         "log_bootstrap_lo", "log_bootstrap_hi", "log_iqr_lo", "log_iqr_hi",
         "log_min", "log_max", "positive_n", "positive_fraction",
-        "positive_unit", "iqr_unit", "n_boot", "seed", "resamples_control_drifts", "comparison_draws", "comparison_n",
+        "positive_unit", "iqr_unit", "n_boot", "seed", "resamples_control_drifts",
+        "comparison_label", "comparison_draws", "comparison_n",
         "comparison_log_median", "comparison_positive_n",
-        "comparison_positive_fraction", "delta_log_median_500_minus_100",
+        "comparison_positive_fraction", "delta_log_median",
+        "median_absolute_per_paper_shift", "maximum_absolute_per_paper_shift",
+        "median_signed_per_paper_shift", "delta_log_median_500_minus_100",
     ]
     present = set().union(*(row.keys() for row in rows))
     fields = [key for key in preferred if key in present]
@@ -444,7 +463,7 @@ def main() -> int:
         two_level[contrast] = two_level_log_bootstrap(canonical_data, papers, control, rng)
 
     summary = {
-        "schema_version": 1,
+        "schema_version": 2,
         "derived_from": [f"results/unit_revision_fixed/{name}" for _method, name in SOURCE_SPECS],
         "estimand": {
             "primary": "L_s = log(R_s^A / R_s^Bstudy)",

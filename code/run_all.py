@@ -9,8 +9,8 @@ Examples
     python3 code/run_all.py --list
 
 Each analysis writes its summary under ``results/`` or the deposited reproducibility
-folder. The last two steps run the manuscript and number checks and the package
-self-check, so a green run means the committed values were reproduced.
+folder. The final steps run the manuscript/number checks when available, the
+release-consistency check, and the package self-check.
 
 The long steps are the synthetic validation (~6 min), the multi-configuration
 sensitivity (~12 min, which runs the synthetic validation twice), the

@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Release consistency checker for the v1.12 manuscript and code package.
+"""Release consistency checker for the manuscript and code package.
 
-Checks that the manuscript sources and code metadata point at the same immutable
-release, that the canonical 1,000-draw outputs exist, and that stale 100-draw
-headline claims are gone. Intentional convergence/sensitivity mentions of the
-100- and 500-draw runs are whitelisted by context tokens.
+The code-only checks run in an isolated clone. Manuscript checks run when a
+sibling ``p2-deletion-audit`` tree exists or when ``--manuscript-root`` is given.
+Use ``--require-manuscript`` in a two-repository release audit.
 """
 
 from __future__ import annotations
 
+import argparse
+import csv
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-
-RELEASE = "v1.12.0-2026-11-29"
+DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
+RELEASE = "v1.12.1-2026-11-29"
+CANONICAL_METHOD = "primary_2d_pca_1000"
+CANONICAL_DRAWS = 1000
 
 MANUSCRIPT_SOURCES = [
     "main.tex",
@@ -33,6 +34,16 @@ MANUSCRIPT_SOURCES = [
     "PRIMARY_ESTIMATES.md",
 ]
 
+CODE_DOCS = [
+    "README.md",
+    "code/README.md",
+    "DATA_PROVENANCE.md",
+    "data/README.md",
+    "results/unit_revision_fixed/README.md",
+    "RELEASE_UPLOAD.md",
+    "docs/audit/REVISION_2026-11-29_V1.12.1_AUDIT.md",
+]
+
 REQUIRED_CANONICAL = [
     "1,000-draw run is canonical",
     "median was 0.17",
@@ -42,17 +53,36 @@ REQUIRED_CANONICAL = [
     "1.06",
     "0.466",
     "Table S2b",
+    "Spearman $\\rho=0.33$",
+    "Spearman correlation 0.70",
+    "Spearman $\\rho=0.38$",
+    "$\\rho=0.66$",
 ]
 
 STALE_PATTERNS = [
     r"v1\.11\.0",
     r"100-draw run is canonical",
+    r"100-draw outputs remain canonical",
     r"median was 0\.13",
     r"0\.75 \(0\.73",
     r"1\.77 for primary",
     r"48/74",
     r"0\.05--0\.29",
     r"positive in 48",
+    r"Spearman \$\\rho=0\.34\$",
+    r"Spearman correlation 0\.71",
+    r"Spearman \$\\rho=0\.37\$",
+    r"\$\\rho=0\.67\$",
+]
+
+CODE_STALE_PATTERNS = [
+    r"tag/push pending",
+    r"final tag pending",
+    r"commit, annotated tag, and push remain pending",
+    r"planned immutable",
+    r"becomes live only after tagging",
+    r"100-draw outputs remain canonical",
+    r"Working release candidate",
 ]
 
 WHITELIST_TOKENS = (
@@ -69,14 +99,6 @@ WHITELIST_TOKENS = (
     "extended run",
 )
 
-CANONICAL_FILES = [
-    ROOT / "results" / "unit_revision_fixed" / "convergence_1000.json",
-    ROOT / "results" / "unit_revision_fixed" / "log_contrast_summary.json",
-    ROOT / "results" / "unit_revision_fixed" / "absolute_drift_summary.json",
-    ROOT / "results" / "unit_revision_fixed" / "absolute_drift_summary.csv",
-    ROOT / "results" / "post_audit" / "simulation_fixed.json",
-]
-
 failures: list[str] = []
 
 
@@ -87,34 +109,107 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.12.0"),
+        ("CITATION.cff", "version: 1.12.1"),
         ("README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
+        ("results/unit_revision_fixed/README.md", RELEASE),
     ):
         path = ROOT / name
-        text = path.read_text(encoding="utf-8")
-        if want not in text:
+        if not path.exists():
+            fail(f"missing release document {name}")
+            continue
+        if want not in path.read_text(encoding="utf-8"):
             fail(f"{name} missing release identity {want!r}")
 
 
-def check_canonical_files() -> None:
-    for path in CANONICAL_FILES:
+def check_canonical_outputs() -> None:
+    fixed = ROOT / "results" / "unit_revision_fixed"
+    canonical = fixed / "convergence_1000.json"
+    summary = fixed / "log_contrast_summary.json"
+    summary_csv = fixed / "log_contrast_summary.csv"
+    balance = fixed / "control_balance.json"
+    absolute = fixed / "absolute_drift_summary.json"
+    simulation = ROOT / "results" / "post_audit" / "simulation_fixed.json"
+    for path in (canonical, summary, summary_csv, balance, absolute, simulation):
         if not path.exists():
             fail(f"missing canonical output {path.relative_to(ROOT)}")
-    log = json.load(open(CANONICAL_FILES[1], encoding="utf-8"))
-    primary = log["methods"]["primary_2d_pca_1000"]["sets"]["all_bstudy_eligible"]["ABstudy"]
+    if failures:
+        return
+
+    data = json.loads(canonical.read_text(encoding="utf-8"))
+    if data["design"]["draws"] != CANONICAL_DRAWS:
+        fail("canonical convergence file is not 1,000 draws")
+    if data["design"].get("dimensions") != 2:
+        fail("canonical convergence file is not two-dimensional")
+
+    log = json.loads(summary.read_text(encoding="utf-8"))
+    primary = log["methods"][CANONICAL_METHOD]["sets"]["all_bstudy_eligible"]["ABstudy"]
     if abs(primary["log_median"] - 0.1687) > 5e-4:
         fail(f"canonical log median mismatch: {primary['log_median']}")
-    sim = json.load(open(CANONICAL_FILES[4], encoding="utf-8"))
+    if log.get("canonical_method") != CANONICAL_METHOD or log.get("canonical_draws") != CANONICAL_DRAWS:
+        fail("log summary canonical metadata mismatch")
+
+    with summary_csv.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    canonical_rows = [
+        row for row in rows
+        if row["record_type"] in {"donor_conditional", "two_level"}
+    ]
+    for row in canonical_rows:
+        if row["method"] != CANONICAL_METHOD or int(row["draws"]) != CANONICAL_DRAWS:
+            fail(
+                "CSV canonical provenance mismatch: "
+                f"{row['record_type']} {row['set']} {row['contrast']} "
+                f"{row['method']} draws={row['draws']}"
+            )
+        if row["n"] == "0" and row.get("n_boot") not in {"", "0"}:
+            fail("empty CSV group claims bootstrap replicates")
+    labels = {
+        row.get("comparison_label", "")
+        for row in rows if row["record_type"] == "convergence"
+    }
+    expected = {"100_vs_500", "100_vs_1000", "500_vs_1000"}
+    if labels != expected:
+        fail(f"CSV convergence labels mismatch: {sorted(labels)}")
+
+    bal = json.loads(balance.read_text(encoding="utf-8"))
+    if bal["design"].get("draws") != CANONICAL_DRAWS:
+        fail("control balance is not canonical 1,000-draw output")
+    if bal["design"].get("source") != "results/unit_revision_fixed/convergence_1000.json":
+        fail("control balance source is not canonical")
+    b032 = next(row for row in bal["bblock_missing_single"] if row["paper"] == "B032")
+    if abs(b032["AC"] - data["per_paper"]["AC"]["B032"]) > 1e-12:
+        fail("control balance B032 AC differs from canonical output")
+
+    abs_summary = json.loads(absolute.read_text(encoding="utf-8"))
+    if abs_summary["sets"]["all"]["label"] != "Shared Bstudy-eligible focal papers":
+        fail("absolute-drift shared-set label is ambiguous")
+
+    sim = json.loads(simulation.read_text(encoding="utf-8"))
     paired = sim.get("H0_repeated", {}).get("paired_log_A_Bblock")
     if not paired or abs(paired["median"] - 0.4664) > 5e-4:
         fail("synthetic paired log A-Bblock summary missing or shifted")
+    per_corpus = sim.get("per_corpus", {}).get("H0_repeated", [])
+    if len(per_corpus) != 100:
+        fail("synthetic H0 per-corpus output is not length 100")
 
 
-def scan_manuscript() -> None:
+def scan_code_docs() -> None:
+    for name in CODE_DOCS:
+        path = ROOT / name
+        if not path.exists():
+            fail(f"missing code document {name}")
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for pattern in CODE_STALE_PATTERNS:
+                if re.search(pattern, line, flags=re.IGNORECASE):
+                    fail(f"{name}:{lineno}: stale release status {pattern!r}")
+
+
+def scan_manuscript(manuscript: Path) -> None:
     corpus = []
     for name in MANUSCRIPT_SOURCES:
-        path = MANUSCRIPT / name
+        path = manuscript / name
         if not path.exists():
             fail(f"missing manuscript source {name}")
             continue
@@ -133,24 +228,40 @@ def scan_manuscript() -> None:
                 if any(token.lower() in line.lower() for token in WHITELIST_TOKENS):
                     continue
                 fail(f"{name}:{lineno}: stale headline pattern {pattern!r}")
+        if RELEASE not in text and name in {"main.tex", "title_page.tex", "cover_letter.md", "README.md", "SI_SOURCE_INDEX.md", "PRIMARY_ESTIMATES.md"}:
+            fail(f"{name}: missing v1.12.1 release reference")
+        if "v1.11.0" in text or "v1.12.0-2026-11-29" in text:
+            fail(f"{name}: stale prior-release reference")
 
-    for name, text in corpus:
-        if "v1.11.0" in text:
-            fail(f"{name}: stale v1.11.0 release reference")
 
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manuscript-root", type=Path, default=None)
+    parser.add_argument("--require-manuscript", action="store_true")
+    args = parser.parse_args(argv)
+    failures.clear()
 
-def main() -> int:
     check_release_identity()
-    check_canonical_files()
-    scan_manuscript()
+    check_canonical_outputs()
+    scan_code_docs()
+
+    manuscript = args.manuscript_root or DEFAULT_MANUSCRIPT
+    manuscript_checked = manuscript.is_dir()
+    if manuscript_checked:
+        scan_manuscript(manuscript)
+    elif args.require_manuscript:
+        fail(f"required manuscript tree not found: {manuscript}")
+
     if failures:
         print(f"FAIL — {len(failures)} release-consistency issue(s):")
         for item in failures:
             print(f"  - {item}")
         return 1
+    suffix = "" if manuscript_checked else "; manuscript checks skipped (standalone code clone)"
     print(
-        "PASS — release identity, canonical 1,000-draw outputs, manuscript values, "
-        "and whitelisted convergence mentions consistent"
+        "PASS — release identity, canonical 1,000-draw outputs, CSV provenance, "
+        "control balance, code docs, and whitelisted convergence mentions consistent"
+        + suffix
     )
     return 0
 

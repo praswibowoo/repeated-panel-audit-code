@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "derived_from": [
     "results/unit_revision_fixed/common_contrast.json",
     "results/unit_revision_fixed/fixed3d_contrast.json",
@@ -5517,8 +5517,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "3-5": {
             "n": 6,
@@ -5762,8 +5762,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         },
         "rows_12_exact": {
@@ -5784,8 +5784,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "3-5": {
             "n": 5,
@@ -5830,8 +5830,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         },
         "rows_18_exact": {
@@ -5875,8 +5875,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "6+": {
             "n": 0,
@@ -5895,8 +5895,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         }
       }
@@ -6061,8 +6061,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "3-5": {
             "n": 0,
@@ -6081,8 +6081,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "6+": {
             "n": 47,
@@ -6171,8 +6171,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "3-5": {
             "n": 12,
@@ -6304,8 +6304,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         },
         "rows_12_exact": {
@@ -6326,8 +6326,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "3-5": {
             "n": 5,
@@ -6372,8 +6372,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         },
         "rows_18_exact": {
@@ -6417,8 +6417,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           },
           "6+": {
             "n": 0,
@@ -6437,8 +6437,8 @@
             "positive_fraction": null,
             "positive_unit": "papers",
             "iqr_unit": "per_paper_log_values",
-            "n_boot": 10000,
-            "seed": 42
+            "n_boot": 0,
+            "seed": null
           }
         }
       }

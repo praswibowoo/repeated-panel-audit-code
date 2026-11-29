@@ -69,7 +69,7 @@ These files are under `results/unit_revision_fixed/` in this package:
 
 | File | Role |
 |---|---|
-| `common_contrast.json` | Current primary ratio-of-medians PCA audit with exhaustive Bstudy/Bblock, strata, nested-pool diagnostics, block drifts, and control-drift lists. |
+| `common_contrast.json` | 100-draw convergence baseline with exhaustive Bstudy/Bblock, retained for provenance and draw-count comparisons. |
 | `fixed3d_contrast.json` | Current fixed-set 3-D PCA sensitivity. |
 | `pcoa_contrast.json` | Current fixed-set two-dimensional Jaccard PCoA sensitivity. |
 | `rms_sensitivity.json` | Current fixed-set PCA sensitivity using RMS event drift. |

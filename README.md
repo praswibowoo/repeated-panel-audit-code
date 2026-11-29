@@ -8,7 +8,7 @@ Code, data, and result archive for:
 >
 > *Environmental and Ecological Statistics*.
 
-Working release: `v1.12.0-2026-11-29` (tag/push pending author approval). The default `main` branch is historical; use `revision/q1-scope` for the current manuscript analysis.
+Release: `v1.12.1-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
 
 ## Current corpus and estimator
 
@@ -47,6 +47,7 @@ python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
 python3 code/control_balance_fixed.py
+python3 code/simulation_fixed.py --replicates 100
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
 python3 code/render_fixed_values.py
@@ -65,8 +66,9 @@ python3 code/unit_revision_fixed.py --draws 100 \
 ```
 
 Use `python3 code/run_all.py --list` to inspect all available analyses. The
-500-draw convergence run is intentionally separate. Manuscript-specific LaTeX
-checks are not part of this standalone repository.
+100- and 500-draw convergence runs are intentionally separate. Manuscript-specific
+LaTeX checks are not part of this standalone repository; the release checker can
+optionally audit a sibling manuscript tree.
 
 ## Primary outputs
 
@@ -74,7 +76,7 @@ checks are not part of this standalone repository.
 |---|---|
 | `data/coverage_matrix_primary.csv` | Eligibility-qualified primary corpus |
 | `data/primary_corpus_summary.json` | Counts, exclusion reasons, and coder concordance |
-| `results/unit_revision_fixed/common_contrast.json` | Primary fixed-set PCA, ratio-of-medians contrasts, strata, nested donor diagnostics, and drift-level bootstrap inputs |
+| `results/unit_revision_fixed/common_contrast.json` | 100-draw convergence baseline; retained for provenance and 100-vs-500/1,000 comparisons |
 | `results/unit_revision_fixed/fixed3d_contrast.json` | Fixed-set 3-D PCA sensitivity |
 | `results/unit_revision_fixed/rms_sensitivity.json` | Fixed-set RMS event-drift sensitivity |
 | `results/unit_revision_fixed/pcoa_contrast.json` | Fixed-set two-dimensional Jaccard PCoA |
@@ -115,4 +117,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.12_AUDIT.md` for the completed v1.12 implementation audit. The 2026-11-28 and v1.11 audits remain historical provenance.
+The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.12.1_AUDIT.md` for the completed corrective audit. The v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.

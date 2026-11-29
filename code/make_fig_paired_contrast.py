@@ -112,10 +112,10 @@ def main() -> None:
         "Title": "Fixed-evaluation whole-paper log control ratio",
         "Subject": (
             f"Primary corpus; {len(eligible)} eligible single-configuration papers; "
-            f"{d['design']['draws']} donor draws; log control ratio co-primary "
-            "and raw ratio difference secondary"
+            f"{d['design']['draws']} donor draws; primary log contrast; "
+            "raw ratio difference secondary"
         ),
-        "Keywords": "log control ratio, co-primary, Bstudy, block size",
+        "Keywords": "primary log contrast, secondary raw difference, Bstudy, block size",
     })
     print("wrote", OUT)
 

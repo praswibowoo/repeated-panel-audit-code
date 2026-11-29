@@ -8,7 +8,7 @@
   "estimator": "ratio_of_medians",
   "sets": {
     "all": {
-      "label": "All eligible focal papers",
+      "label": "Shared Bstudy-eligible focal papers",
       "designs": {
         "A": {
           "papers": [

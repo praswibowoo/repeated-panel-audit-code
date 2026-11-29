@@ -14,6 +14,7 @@ Run: python3 code/verify_package.py
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -150,7 +151,6 @@ POST_FILES = [
     "coherence_control.json",
     "tail_null.json",
     "table_checks.json",
-    "pc2_density_check.json",
     "procrustes_holdout.json",
     "dimension_sweep.json",
     "leave_flagged_out.json",
@@ -158,6 +158,25 @@ POST_FILES = [
     "tail_global_test.json",
     "tail_global_null.npz",
     "hamming_collapse_review.json",
+]
+
+FIXED_FILES = [
+    "common_contrast.json",
+    "fixed3d_contrast.json",
+    "control_balance.json",
+    "pcoa_contrast.json",
+    "rms_sensitivity.json",
+    "manuscript_values.json",
+    "log_contrast_summary.json",
+    "log_contrast_summary.csv",
+    "absolute_drift_summary.json",
+    "absolute_drift_summary.csv",
+    "sensitivity_full_curated.json",
+    "convergence_500.json",
+    "convergence_1000.json",
+    "convergence_100_vs_500.json",
+    "strata_sensitivity.csv",
+    "donor_pool_by_focal.csv",
 ]
 
 EXCLUDED = ("B175", "B111", "B095", "B182", "B239")
@@ -246,24 +265,7 @@ def main() -> int:
                 if not os.path.exists(os.path.join(POST, f))]
     fixed_dir = os.path.join(ROOT, "results", "unit_revision_fixed")
     fixed_path = os.path.join(fixed_dir, "common_contrast.json")
-    for name in (
-        "common_contrast.json",
-        "fixed3d_contrast.json",
-        "control_balance.json",
-        "pcoa_contrast.json",
-        "rms_sensitivity.json",
-        "manuscript_values.json",
-        "log_contrast_summary.json",
-        "log_contrast_summary.csv",
-        "absolute_drift_summary.json",
-        "absolute_drift_summary.csv",
-        "sensitivity_full_curated.json",
-        "convergence_500.json",
-        "convergence_1000.json",
-        "convergence_100_vs_500.json",
-        "strata_sensitivity.csv",
-        "donor_pool_by_focal.csv",
-    ):
+    for name in FIXED_FILES:
         if not os.path.exists(os.path.join(fixed_dir, name)):
             missing.append(f"results/unit_revision_fixed/{name}")
     if missing:
@@ -298,6 +300,23 @@ def main() -> int:
             hashlib.sha256(payload).hexdigest(),
             item["sha256"],
         )
+
+    sums_path = os.path.join(ROOT, "SHA256SUMS")
+    if not os.path.exists(sums_path):
+        failures.append("SHA256SUMS missing")
+    else:
+        with open(sums_path, encoding="utf-8") as fh:
+            sum_lines = [line.strip() for line in fh if line.strip()]
+        for line in sum_lines:
+            digest, relpath = line.split("  ", 1)
+            path = os.path.join(ROOT, relpath)
+            if not os.path.exists(path):
+                failures.append(f"SHA256SUMS file missing: {relpath}")
+                continue
+            with open(path, "rb") as fh:
+                actual = hashlib.sha256(fh.read()).hexdigest()
+            check(f"SHA256SUMS {relpath}", actual, digest)
+        check("SHA256SUMS entry count", len(sum_lines), len(manifest["files"]), 0)
 
     params = lambda df: [c for c in df.columns if c not in ("paper", "row", "rho")]
 
@@ -546,20 +565,29 @@ def main() -> int:
     }
     fixed = json.load(open(fixed_path, encoding="utf-8"))
     canonical = json.load(open(os.path.join(fixed_dir, "convergence_1000.json"), encoding="utf-8"))
+    check("100-draw baseline draws", fixed["design"]["draws"], 100, 0)
+    check("canonical draws", canonical["design"]["draws"], 1000, 0)
+    check("canonical dimensions", canonical["design"]["dimensions"], 2, 0)
+    check("canonical drift summary", canonical["design"]["drift_summary"], "median")
+    check("canonical matrix", canonical["design"]["matrix_path"], "data/coverage_matrix_primary.csv")
+    check("canonical A median", canonical["designs"]["A"]["median"], 1.3634946101935284, 1e-12)
+    check("canonical ABstudy raw median", canonical["contrasts"]["ABstudy"]["median"], 0.14179499579707416, 1e-12)
     verify_fixed_audit("fixed", fixed, expected_primary)
     verify_fixed_audit("canonical", canonical, expected_primary)
     balance = json.load(open(os.path.join(fixed_dir, "control_balance.json"), encoding="utf-8"))
     check("balance corpus", balance["design"]["corpus"], "primary")
     check("balance active parameters", balance["design"]["n_active_parameters"], 42, 0)
+    check("balance draws", balance["design"].get("draws"), 1000, 0)
+    check("balance source", balance["design"].get("source"), "results/unit_revision_fixed/convergence_1000.json")
     for group in ("bblock_missing_single", "bstudy_missing_single"):
         for rec in balance[group]:
             p = rec["paper"]
-            check(f"balance {group} {p} rows", rec["rows"], fixed["meta"][p]["n_rows"], 0)
-            check(f"balance {group} {p} A", rec["A"], fixed["per_paper"]["A"][p], 1e-9)
-            check(f"balance {group} {p} C", rec["C"], fixed["per_paper"]["C"][p], 1e-9)
-            check(f"balance {group} {p} AC", rec["AC"], fixed["per_paper"]["AC"][p], 1e-9)
+            check(f"balance {group} {p} rows", rec["rows"], canonical["meta"][p]["n_rows"], 0)
+            check(f"balance {group} {p} A", rec["A"], canonical["per_paper"]["A"][p], 1e-9)
+            check(f"balance {group} {p} C", rec["C"], canonical["per_paper"]["C"][p], 1e-9)
+            check(f"balance {group} {p} AC", rec["AC"], canonical["per_paper"]["AC"][p], 1e-9)
             if rec.get("Bblock") is not None:
-                check(f"balance {group} {p} Bblock", rec["Bblock"], fixed["per_paper"]["Bblock"][p], 1e-9)
+                check(f"balance {group} {p} Bblock", rec["Bblock"], canonical["per_paper"]["Bblock"][p], 1e-9)
 
     rendered = json.load(open(os.path.join(fixed_dir, "manuscript_values.json"), encoding="utf-8"))
     for key, want in {
@@ -596,7 +624,7 @@ def main() -> int:
         failures.append("fixed ABstudy per-study log values missing")
 
     derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
-    check("derived log schema", derived["schema_version"], 1)
+    check("derived log schema", derived["schema_version"], 2)
     check("derived canonical method", derived["canonical_method"], "primary_2d_pca_1000")
     check("derived canonical draws", derived["canonical_draws"], 1000, 0)
     primary_log = derived["methods"]["primary_2d_pca_1000"]["sets"]
@@ -628,9 +656,40 @@ def main() -> int:
     }.items():
         check(f"rendered {key}", rendered.get(key), want)
 
+    with open(os.path.join(fixed_dir, "log_contrast_summary.csv"), newline="", encoding="utf-8") as fh:
+        log_csv = list(csv.DictReader(fh))
+    for row in log_csv:
+        if row["record_type"] in {"donor_conditional", "two_level"}:
+            check(
+                f"CSV canonical provenance {row['record_type']} {row['set']} {row['contrast']}",
+                (row["method"], int(row["draws"])),
+                ("primary_2d_pca_1000", 1000),
+            )
+        if row["n"] == "0":
+            check(
+                f"CSV empty bootstrap {row['record_type']} {row['set']} {row['contrast']}",
+                row.get("n_boot"),
+                "0",
+            )
+    convergence_labels = {
+        row.get("comparison_label", "")
+        for row in log_csv if row["record_type"] == "convergence"
+    }
+    check(
+        "CSV convergence labels",
+        convergence_labels,
+        {"100_vs_500", "100_vs_1000", "500_vs_1000"},
+    )
+    strata_csv = pd.read_csv(os.path.join(fixed_dir, "strata_sensitivity.csv"))
+    for column in ("source", "draws", "dimensions", "drift_summary"):
+        check(f"strata CSV provenance column {column}", column in strata_csv.columns, True)
+    primary_strata = strata_csv[strata_csv.method == "primary_2d_pca"]
+    check("strata CSV canonical draws", set(primary_strata.draws.astype(int)), {1000})
+
     absolute = json.load(open(os.path.join(fixed_dir, "absolute_drift_summary.json"), encoding="utf-8"))
     check("absolute drift source", absolute["source"], "results/unit_revision_fixed/convergence_1000.json")
     check("absolute drift draws", absolute["draws"], 1000, 0)
+    check("absolute drift shared-set label", absolute["sets"]["all"]["label"], "Shared Bstudy-eligible focal papers")
     all_abs = absolute["sets"]["all"]["designs"]
     for design in ("A", "Bstudy", "Bblock", "C"):
         check(f"absolute drift {design} n", all_abs[design]["block_drift"]["n"], 74, 0)
@@ -819,9 +878,11 @@ def main() -> int:
             print("  -", f)
         return 1
 
+    required_count = len(set(FILES + POST_FILES + FIXED_FILES))
     print(f"PASS — {len(manifest['files'])} manifest files and "
-          f"{len(FILES) + len(POST_FILES)} required analysis files present; "
-          "release identity, manifest hashes, panel structure, event-table ratios, and summaries match")
+          f"{required_count} unique required analysis files present; "
+          "release identity, manifest/SHA256 hashes, canonical provenance, panel structure, "
+          "event-table ratios, and summaries match")
     return 0
 
 

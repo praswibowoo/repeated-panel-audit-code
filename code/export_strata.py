@@ -75,7 +75,11 @@ def main() -> int:
             ]
             row = {
                 "method": method,
+                "source": path.relative_to(ROOT).as_posix(),
                 "corpus": data["design"]["corpus"],
+                "draws": int(data["design"]["draws"]),
+                "dimensions": data["design"].get("dimensions"),
+                "drift_summary": data["design"].get("drift_summary"),
                 "stratum": label,
                 "n_single_total": stratum["n_single_configuration"],
                 "n_bstudy_eligible": stratum["n_bstudy_eligible"],
@@ -111,6 +115,8 @@ def main() -> int:
             for paper, meta in sorted(data["meta"].items()):
                 donor_rows.append({
                     "paper": paper,
+                    "source": path.relative_to(ROOT).as_posix(),
+                    "draws": int(data["design"]["draws"]),
                     "n_rows": meta["n_rows"],
                     "n_configurations": meta["n_configs"],
                     "bstudy_donors": meta["whole_study_donors"],

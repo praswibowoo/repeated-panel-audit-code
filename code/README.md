@@ -1,6 +1,6 @@
 # Code map
 
-Working release: `v1.12.0-2026-11-29`; final tag pending. Run scripts from the repository root.
+Release: `v1.12.1-2026-11-29`. Run scripts from the repository root.
 
 ## Current primary analyses
 
@@ -30,7 +30,7 @@ removed from current code and outputs.
 | `export_strata.py` | Flat exploratory-stratum and donor-pool exports, including shared-Bstudy-set A medians | `results/unit_revision_fixed/strata_sensitivity.csv`, `donor_pool_by_focal.csv` |
 | `compare_convergence.py` | Compare 100- and 500-draw outputs | `results/unit_revision_fixed/convergence_100_vs_500.json` |
 | `verify_package.py` | File inventory, corpus/loader checks, and numerical self-check | console |
-| `check_release_consistency.py` | Release identity, canonical 1,000-draw value, and whitelisted convergence-mention check | console |
+| `check_release_consistency.py` | Standalone release/canonical/CSV checks plus optional manuscript-tree audit | console |
 
 ## Full-curated sensitivity
 
@@ -53,6 +53,7 @@ python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
 python3 code/control_balance_fixed.py
+python3 code/simulation_fixed.py --replicates 100
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
 python3 code/render_fixed_values.py
@@ -64,6 +65,8 @@ python3 code/verify_package.py
 
 `python3 code/run_all.py --list` includes `primarycorpus`, `fixed`, and
 `fixedfull` steps. The 100- and 500-draw convergence runs are intentionally separate.
+`check_release_consistency.py` runs code-only checks in an isolated clone; pass
+`--manuscript-root PATH` (optionally with `--require-manuscript`) for the two-repository audit.
 
 ## Legacy provenance
 

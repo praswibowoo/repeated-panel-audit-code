@@ -24,7 +24,7 @@ OUT_CSV = FIXED / "absolute_drift_summary.csv"
 
 DESIGNS = ("A", "Bstudy", "Bblock", "C")
 ROW_SETS = (
-    ("all", "All eligible focal papers", None, None),
+    ("all", "Shared Bstudy-eligible focal papers", None, None),
     ("rows_2_5", "2-5 focal rows", 2, 5),
     ("rows_6_10", "6-10 focal rows", 6, 10),
     ("rows_11_plus", ">=11 focal rows", 11, None),

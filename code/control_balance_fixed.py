@@ -105,7 +105,9 @@ def main() -> None:
     df = pd.DataFrame(rows)
     block = df.copy()
     study = df[df.bstudy_donors > 0].copy()
-    fixed = json.load(open(os.path.join(ROOT, "results", "unit_revision_fixed", "common_contrast.json")))
+    fixed_path = os.path.join(ROOT, "results", "unit_revision_fixed", "convergence_1000.json")
+    with open(fixed_path, encoding="utf-8") as fh:
+        fixed = json.load(fh)
     meta = fixed["meta"]
     block_missing = [p for p, m in meta.items() if m["n_configs"] == 1 and m["exact_block_donors"] == 0]
     study_missing = [p for p, m in meta.items() if m["n_configs"] == 1 and m["whole_study_donors"] == 0]
@@ -114,6 +116,10 @@ def main() -> None:
         "design": {
             **loaded.metadata(),
             "estimator": fixed.get("estimator"),
+            "source": "results/unit_revision_fixed/convergence_1000.json",
+            "draws": int(fixed["design"]["draws"]),
+            "dimensions": fixed["design"].get("dimensions"),
+            "drift_summary": fixed["design"].get("drift_summary"),
             "primary_focal_population": "single_configuration_studies_only",
             "multi_configuration_role": "background_only",
         },
