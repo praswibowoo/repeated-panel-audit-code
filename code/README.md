@@ -1,6 +1,6 @@
 # Code map
 
-Working release: `v1.11.0-2026-11-29`; final tag pending. Run scripts from the repository root.
+Working release: `v1.12.0-2026-11-29`; final tag pending. Run scripts from the repository root.
 
 ## Current primary analyses
 
@@ -21,14 +21,16 @@ removed from current code and outputs.
 | `rms_fixed_sensitivity.py` | Primary fixed-set PCA with RMS event drift | `results/unit_revision_fixed/rms_sensitivity.json` |
 | `control_balance_fixed.py` | Primary Bstudy/Bblock balance, donor composition, and missing-donor summary | `results/unit_revision_fixed/control_balance.json` |
 | `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock | `results/unit_revision_fixed/pcoa_contrast.json` |
-| `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock uses 30 donor draws with replacement and is explicitly labeled | `results/post_audit/simulation_fixed.json` |
+| `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock uses 30 donor draws with replacement, and per-corpus paired log outputs are saved | `results/post_audit/simulation_fixed.json` |
 | `summarize_log_contrasts.py` | Derive co-primary log control ratios, conditional/two-level ranges, donor-count strata, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
+| `summarize_absolute_drifts.py` | Summarize absolute focal-block and control median drifts by design and stratum | `results/unit_revision_fixed/absolute_drift_summary.json`, `absolute_drift_summary.csv` |
 | `render_fixed_values.py` | Render rounded values from current deposited JSONs | `results/unit_revision_fixed/manuscript_values.json` |
 | `make_fig_paired_contrast.py` | Primary paired-contrast figure | `figures/fig_paired_contrast.pdf` |
 | `make_fig_prisma.py` | Corpus provenance through the primary set | `figures/figS1_prisma_flow.pdf` |
 | `export_strata.py` | Flat exploratory-stratum and donor-pool exports, including shared-Bstudy-set A medians | `results/unit_revision_fixed/strata_sensitivity.csv`, `donor_pool_by_focal.csv` |
 | `compare_convergence.py` | Compare 100- and 500-draw outputs | `results/unit_revision_fixed/convergence_100_vs_500.json` |
 | `verify_package.py` | File inventory, corpus/loader checks, and numerical self-check | console |
+| `check_release_consistency.py` | Release identity, canonical 1,000-draw value, and whitelisted convergence-mention check | console |
 
 ## Full-curated sensitivity
 
@@ -46,20 +48,22 @@ python3 code/unit_revision_fixed.py --draws 100 \
 ```bash
 python3 code/build_primary_corpus.py
 python3 code/audit_correction_impact.py
-python3 code/unit_revision_fixed.py --draws 100
+python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
 python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
 python3 code/control_balance_fixed.py
 python3 code/summarize_log_contrasts.py
+python3 code/summarize_absolute_drifts.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
 python3 code/export_strata.py
+python3 code/check_release_consistency.py
 python3 code/verify_package.py
 ```
 
 `python3 code/run_all.py --list` includes `primarycorpus`, `fixed`, and
-`fixedfull` steps. The 500-draw convergence run is intentionally separate.
+`fixedfull` steps. The 100- and 500-draw convergence runs are intentionally separate.
 
 ## Legacy provenance
 

@@ -255,8 +255,11 @@ def main() -> int:
         "manuscript_values.json",
         "log_contrast_summary.json",
         "log_contrast_summary.csv",
+        "absolute_drift_summary.json",
+        "absolute_drift_summary.csv",
         "sensitivity_full_curated.json",
         "convergence_500.json",
+        "convergence_1000.json",
         "convergence_100_vs_500.json",
         "strata_sensitivity.csv",
         "donor_pool_by_focal.csv",
@@ -542,7 +545,9 @@ def main() -> int:
         "configurations": 145, "single": 98,
     }
     fixed = json.load(open(fixed_path, encoding="utf-8"))
+    canonical = json.load(open(os.path.join(fixed_dir, "convergence_1000.json"), encoding="utf-8"))
     verify_fixed_audit("fixed", fixed, expected_primary)
+    verify_fixed_audit("canonical", canonical, expected_primary)
     balance = json.load(open(os.path.join(fixed_dir, "control_balance.json"), encoding="utf-8"))
     check("balance corpus", balance["design"]["corpus"], "primary")
     check("balance active parameters", balance["design"]["n_active_parameters"], 42, 0)
@@ -566,21 +571,20 @@ def main() -> int:
         check(f"rendered {key}", rendered.get(key), want)
     check("rendered removes H", any(k.startswith("H_") or k == "H_MULTI" for k in rendered), False)
     for label, stratum_key in (("2_5", "2-5"), ("6_10", "6-10"), ("11_PLUS", ">=11")):
-        x = fixed["block_size_strata"][stratum_key]["contrasts"]["ABstudy"]
+        x = canonical["block_size_strata"][stratum_key]["contrasts"]["ABstudy"]
         prefix = f"ABSTUDY_BLOCK_{label}"
         for suffix, want in (
             ("", f"{x['median']:.2f}"), ("_LO", f"{x['ci_lo']:.2f}"),
             ("_HI", f"{x['ci_hi']:.2f}"), ("_N", str(x["n"])),
-            ("_SINGLE_TOTAL_N", str(fixed["block_size_strata"][stratum_key]["n_single_configuration"])),
+            ("_SINGLE_TOTAL_N", str(canonical["block_size_strata"][stratum_key]["n_single_configuration"])),
         ):
             check(f"rendered {prefix}{suffix}", rendered.get(prefix + suffix), want)
-    log_summary = fixed.get("sensitivities", {}).get("ABstudy_log")
-    if log_summary is None:
-        failures.append("fixed ABstudy log sensitivity missing")
-    else:
-        check("rendered ABstudy log", rendered.get("ABSTUDY_LOG"), f"{log_summary['median']:.2f}")
-        check("rendered ABstudy log low", rendered.get("ABSTUDY_LOG_LO"), f"{log_summary['ci_lo']:.2f}")
-        check("rendered ABstudy log high", rendered.get("ABSTUDY_LOG_HI"), f"{log_summary['ci_hi']:.2f}")
+    log_summary = json.load(
+        open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8")
+    )["methods"]["primary_2d_pca_1000"]["sets"]["all_bstudy_eligible"]["ABstudy"]
+    check("rendered ABstudy log", rendered.get("ABSTUDY_LOG"), f"{log_summary['log_median']:.2f}")
+    check("rendered ABstudy log low", rendered.get("ABSTUDY_LOG_LO"), f"{log_summary['log_bootstrap_lo']:.2f}")
+    check("rendered ABstudy log high", rendered.get("ABSTUDY_LOG_HI"), f"{log_summary['log_bootstrap_hi']:.2f}")
     if fixed["per_paper"].get("ABstudy_log"):
         log_errors = [
             abs(fixed["per_paper"]["ABstudy_log"][p]
@@ -593,33 +597,47 @@ def main() -> int:
 
     derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
     check("derived log schema", derived["schema_version"], 1)
-    primary_log = derived["methods"]["primary_2d_pca"]["sets"]
-    check("derived primary log median", primary_log["all_bstudy_eligible"]["ABstudy"]["log_median"], 0.12885920916080368, 1e-12)
-    check("derived primary log low", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_lo"], 0.03970282861141392, 1e-12)
-    check("derived primary log high", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_hi"], 0.3766095075371616, 1e-12)
-    check("derived Bblock log median", primary_log["all_bstudy_eligible"]["ABblock"]["log_median"], 0.08774811302573211, 1e-12)
-    check("derived 6-10 log median", primary_log["rows_6_10"]["ABstudy"]["log_median"], 0.7520625842267323, 1e-12)
-    check("derived 12-row log median", primary_log["rows_12_exact"]["ABstudy"]["log_median"], 1.1509166294949296, 1e-12)
-    check("derived 18-row B002 log", derived["methods"]["primary_2d_pca"]["per_paper_log"]["ABstudy"]["B002"], 2.0515235682128257, 1e-12)
-    check("derived 18-row B128 log", derived["methods"]["primary_2d_pca"]["per_paper_log"]["ABstudy"]["B128"], -0.920858292575619, 1e-12)
+    check("derived canonical method", derived["canonical_method"], "primary_2d_pca_1000")
+    check("derived canonical draws", derived["canonical_draws"], 1000, 0)
+    primary_log = derived["methods"]["primary_2d_pca_1000"]["sets"]
+    check("derived primary log median", primary_log["all_bstudy_eligible"]["ABstudy"]["log_median"], 0.16870181402655787, 1e-12)
+    check("derived primary log low", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_lo"], 0.042681496176933266, 1e-12)
+    check("derived primary log high", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_hi"], 0.3730055622216331, 1e-12)
+    check("derived Bblock log median", primary_log["all_bstudy_eligible"]["ABblock"]["log_median"], 0.08702859072457919, 1e-12)
+    check("derived 6-10 log median", primary_log["rows_6_10"]["ABstudy"]["log_median"], 0.7595974988338472, 1e-12)
+    check("derived 12-row log median", primary_log["rows_12_exact"]["ABstudy"]["log_median"], 1.1134821899729725, 1e-12)
+    check("derived 18-row B002 log", derived["methods"]["primary_2d_pca_1000"]["per_paper_log"]["ABstudy"]["B002"], 2.022148969856354, 1e-12)
+    check("derived 18-row B128 log", derived["methods"]["primary_2d_pca_1000"]["per_paper_log"]["ABstudy"]["B128"], -0.9402585111714812, 1e-12)
     check("derived 6-10 500 log median", derived["primary_100_vs_500"]["sets"]["rows_6_10"]["ABstudy"]["log_median_500"], 0.7625364784938925, 1e-12)
-    check("derived two-level Bstudy log median", derived["primary_two_level_log"]["ABstudy"]["log_median"], 0.17346275528472638, 1e-12)
-    check("derived two-level Bblock log median", derived["primary_two_level_log"]["ABblock"]["log_median"], 0.07868011969215886, 1e-12)
+    check("derived two-level Bstudy log median", derived["primary_two_level_log"]["ABstudy"]["log_median"], 0.17103748150285508, 1e-12)
+    check("derived two-level Bblock log median", derived["primary_two_level_log"]["ABblock"]["log_median"], 0.08191018348127509, 1e-12)
+    check("derived 500-vs-1000 log delta", derived["primary_100_vs_500"]["comparison"]["500_vs_1000"]["sets"]["all_bstudy_eligible"]["ABstudy"]["delta_log_median"], -0.005183276190376396, 1e-12)
     check("derived conditional positive unit", primary_log["all_bstudy_eligible"]["ABstudy"]["positive_unit"], "papers")
     check("derived two-level positive unit", derived["primary_two_level_log"]["ABstudy"]["positive_unit"], "bootstrap_replicates")
     full_log = derived["methods"]["full_curated_2d_pca"]["sets"]["all_bstudy_eligible"]
     check("derived full shared Bstudy log", full_log["ABstudy"]["log_median"], 0.20651932511593485, 1e-12)
     check("derived full shared Bblock log", full_log["ABblock"]["log_median"], 0.2274411575348497, 1e-12)
     for key, want in {
-        "ABSTUDY_LOG_ALL": "0.1289",
-        "ABBLOCK_LOG_ALL": "0.0877",
-        "ABSTUDY_LOG_BLOCK_6_10": "0.7521",
+        "ABSTUDY_LOG_ALL": "0.1687",
+        "ABBLOCK_LOG_ALL": "0.0870",
+        "ABSTUDY_LOG_BLOCK_6_10": "0.7596",
         "FULL_SHARED_ABSTUDY_LOG": "0.2065",
         "FULL_SHARED_ABBLOCK_LOG": "0.2274",
-        "ABSTUDY_LOG_TWO_LEVEL": "0.1735",
-        "ABBLOCK_LOG_TWO_LEVEL": "0.0787",
+        "ABSTUDY_LOG_TWO_LEVEL": "0.1710",
+        "ABBLOCK_LOG_TWO_LEVEL": "0.0819",
     }.items():
         check(f"rendered {key}", rendered.get(key), want)
+
+    absolute = json.load(open(os.path.join(fixed_dir, "absolute_drift_summary.json"), encoding="utf-8"))
+    check("absolute drift source", absolute["source"], "results/unit_revision_fixed/convergence_1000.json")
+    check("absolute drift draws", absolute["draws"], 1000, 0)
+    all_abs = absolute["sets"]["all"]["designs"]
+    for design in ("A", "Bstudy", "Bblock", "C"):
+        check(f"absolute drift {design} n", all_abs[design]["block_drift"]["n"], 74, 0)
+    check("absolute drift A block median", all_abs["A"]["block_drift"]["median"], 0.0010467825205053094, 1e-12)
+    check("absolute drift A control median", all_abs["A"]["control_median_drift"]["median"], 0.0008237354461283338, 1e-12)
+    check("absolute drift Bstudy control median", all_abs["Bstudy"]["control_median_drift"]["median"], 0.0007737832047468246, 1e-12)
+    check("absolute drift C block median", all_abs["C"]["block_drift"]["median"], 0.0026041429574177825, 1e-12)
 
     for name, filename in (
         ("pcoa", "pcoa_contrast.json"),
@@ -635,7 +653,14 @@ def main() -> int:
     check("fixed synthetic corpora", sim_fixed["design"]["replicates"], 100)
     if "estimator" in sim_fixed["design"]:
         check("fixed synthetic estimator", sim_fixed["design"]["estimator"], "ratio_of_medians")
-        check("fixed synthetic Bblock label", sim_fixed["design"]["simulation_bblock_enumeration"], "sampled")
+        check("fixed synthetic Bblock label", sim_fixed["design"]["simulation_bblock_enumeration"], "sampled_with_replacement")
+        check("fixed synthetic Bblock seed", sim_fixed["design"]["simulation_bblock_seed"], 20261126, 0)
+        check("fixed synthetic paired log median", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["median"], 0.4663873198733489, 1e-12)
+        check("fixed synthetic paired log low", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q025"], 0.2816620124596886, 1e-12)
+        check("fixed synthetic paired log high", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q975"], 0.6117523306328427, 1e-12)
+        check("fixed synthetic paired positive corpora", sim_fixed["H0_repeated"]["paired_log_A_Bblock_positive_corpora"], 100, 0)
+        check("fixed synthetic mean paper-positive", sim_fixed["H0_repeated"]["paired_log_A_Bblock_mean_paper_positive_pct"], 98.05, 1e-9)
+        check("fixed synthetic per-corpus H0", len(sim_fixed["per_corpus"]["H0_repeated"]), 100, 0)
 
     iid = json.load(open(os.path.join(POST, "simulation_iid_null.json"), encoding="utf-8"))
     check("IID row-count median", iid["row_count_ratio"]["median"], 1.0008, 1e-3)

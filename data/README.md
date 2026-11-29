@@ -75,8 +75,11 @@ These files are under `results/unit_revision_fixed/` in this package:
 | `rms_sensitivity.json` | Current fixed-set PCA sensitivity using RMS event drift. |
 | `control_balance.json` | Current Bstudy/Bblock balance, donor composition, and missing-donor studies. |
 | `sensitivity_full_curated.json` | Current estimator applied to the full 117-paper curated sensitivity corpus. |
-| `log_contrast_summary.json` | Derived co-primary log control ratios, conditional/two-level bootstrap ranges, donor-count strata, full shared set, and 100-versus-500 log comparison. |
+| `convergence_1000.json` | Canonical 1,000-draw primary run. |
+| `log_contrast_summary.json` | Derived co-primary log control ratios, conditional/two-level bootstrap ranges, donor-count strata, full shared set, and 100/500/1,000 log comparisons. |
 | `log_contrast_summary.csv` | Flat export of the derived log-contrast summaries. |
+| `absolute_drift_summary.json` | Absolute focal-block and control median drifts by design and stratum. |
+| `absolute_drift_summary.csv` | Flat absolute-drift summary. |
 | `manuscript_values.json` | Rounded values used by checks. |
 | `strata_sensitivity.csv` | Flat block-size results across 2-D, 3-D, PCoA, RMS, and full-curated sensitivity, including log median/min/max/IQR/positive columns. |
 | `donor_pool_by_focal.csv` | Per-focal Bstudy/Bblock donor counts and nesting. |
@@ -87,7 +90,7 @@ These files are under `results/unit_revision_fixed/` in this package:
 
 | File | Role |
 |---|---|
-| `../results/post_audit/simulation_fixed.json` | Fixed-set clustered and independent-row benchmarks; planted result retained in JSON but not reported in the manuscript. |
+| `../results/post_audit/simulation_fixed.json` | Fixed-set clustered and independent-row benchmarks, including per-corpus paired log A−Bblock summaries; planted result retained in JSON but not reported in the manuscript. |
 | `../results/post_audit/hamming_collapse_review.json` | Post-correction own-row Hamming-collapse ratios and configuration counts. |
 | `ca_sensitivity.json` | Legacy own-row correspondence-analysis sensitivity. |
 | `water_only_check.json` | Legacy own-row water-only sensitivity. |

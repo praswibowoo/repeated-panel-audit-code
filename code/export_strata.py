@@ -12,7 +12,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 FIXED = ROOT / "results" / "unit_revision_fixed"
 SOURCES = [
-    ("primary_2d_pca", FIXED / "common_contrast.json"),
+    ("primary_2d_pca", FIXED / (
+        "convergence_1000.json"
+        if (FIXED / "convergence_1000.json").exists()
+        else "common_contrast.json"
+    )),
     ("primary_3d_pca", FIXED / "fixed3d_contrast.json"),
     ("primary_jaccard_pcoa", FIXED / "pcoa_contrast.json"),
     ("primary_rms", FIXED / "rms_sensitivity.json"),

@@ -17,12 +17,14 @@ IID rows:
 
 Outputs are median per-study ratios across 100 synthetic corpora. Each ratio is
 block drift divided by median control drift. The clustered benchmarks report
-row-count, sampled whole-configuration, and collapsed ratios; empirical Bblock
-in the main audit is exhaustive. Intervals are 2.5--97.5% across corpora, not
-bootstrap confidence intervals.
+row-count, sampled whole-configuration, collapsed, and paired log A--Bblock
+contrasts; empirical Bblock in the main audit is exhaustive. Per-corpus
+medians are retained for paired and marginal summaries. Intervals are
+2.5--97.5% across corpora, not bootstrap confidence intervals.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -35,6 +37,7 @@ from common import unique_mask  # noqa: E402
 from unit_revision_fixed import fit_pca, median_drift, ratio_of_medians  # noqa: E402
 
 SEED = 20261125
+BBLOCK_SEED = 20261126
 S = 60
 R = 8
 P = 30
@@ -84,7 +87,7 @@ def audit(X: np.ndarray, paper: np.ndarray, rng: np.random.Generator):
 
     full = fit_pca(X)
     full_c = fit_pca(Xc)
-    rng_b = np.random.default_rng(20261126)  # independent Bblock stream
+    rng_b = np.random.default_rng(BBLOCK_SEED)  # independent Bblock stream
     S_full = full.transform(X)
     S_full_c = full_c.transform(Xc)
 
@@ -145,7 +148,47 @@ def summarise(values) -> dict:
     }
 
 
+def paired_log_summary(a: dict, b: dict) -> dict:
+    papers = sorted(set(a).intersection(b))
+    if not papers:
+        return {
+            "n_papers": 0,
+            "median": None,
+            "q025": None,
+            "q975": None,
+            "positive_pct": None,
+        }
+    values = np.asarray([np.log(a[p] / b[p]) for p in papers], float)
+    summary = summarise(values)
+    summary.update({
+        "n_papers": int(len(values)),
+        "positive_pct": float(100 * np.mean(values > 0)),
+    })
+    return summary
+
+
+def per_corpus_record(rep: int, A: dict, Bblock: dict, C: dict) -> dict:
+    paired = paired_log_summary(A, Bblock)
+    return {
+        "corpus": rep,
+        "A_median": float(np.median(list(A.values()))),
+        "Bblock_median": (
+            float(np.median(list(Bblock.values()))) if Bblock else None
+        ),
+        "C_median": float(np.median(list(C.values()))),
+        "paired_log_A_Bblock_median": paired["median"],
+        "paired_log_A_Bblock_positive_pct": paired["positive_pct"],
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--replicates", type=int, default=REPS)
+    parser.add_argument("--out", default=OUT)
+    args = parser.parse_args()
+    if args.replicates < 1:
+        parser.error("--replicates must be positive")
+
     rng = np.random.default_rng(SEED)
     out = {
         "design": {
@@ -153,40 +196,60 @@ def main() -> None:
             "rows_per_study": R,
             "parameters": P,
             "draws": DRAWS,
-            "replicates": REPS,
+            "replicates": args.replicates,
             "seed": SEED,
+            "simulation_bblock_seed": BBLOCK_SEED,
             "estimator": "ratio_of_medians",
             "estimator_formula": "R_s = block_drift_s / median(control_drifts_s)",
             "evaluation": "fixed nonfocal configuration set with out-of-fit projection",
             "empirical_bblock_enumeration": "exhaustive in unit_revision_fixed.py and pcoa_fixed.py",
-            "simulation_bblock_enumeration": "sampled",
+            "simulation_bblock_enumeration": "sampled_with_replacement",
             "simulation_bblock_draws": DRAWS,
             "caption_metadata": (
-                "Synthetic Bblock uses sampled exact-size donor configurations to bound "
-                "runtime; empirical Bblock is exhaustive. All ratios are block drift "
-                "divided by the median control drift."
+                "Synthetic Bblock uses 30 exact-size configuration donor draws with "
+                "replacement to bound runtime; empirical Bblock is exhaustive. All "
+                "ratios are block drift divided by the median control drift."
             ),
         },
         "H0_repeated": {},
         "H1_planted": {},
         "IID_rows": {},
+        "per_corpus": {
+            "H0_repeated": [],
+            "H1_planted": [],
+            "IID_rows": [],
+        },
     }
     h0_A, h0_B, h0_C = [], [], []
+    h0_pair_log, h0_pair_pos = [], []
     h1_A, h1_B, h1_C, planted_C, planted_top1, planted_above2 = [], [], [], [], [], []
+    h1_pair_log, h1_pair_pos = [], []
     iid_A, iid_B, iid_C = [], [], []
 
-    for rep in range(REPS):
+    for rep in range(args.replicates):
         X, paper, _ = simulate(rng, "repeated")
         A, Bblock, C = audit(X, paper, rng)
         h0_A.append(float(np.median(list(A.values()))))
         h0_B.append(float(np.median(list(Bblock.values()))))
         h0_C.append(float(np.median(list(C.values()))))
+        paired0 = paired_log_summary(A, Bblock)
+        h0_pair_log.append(paired0["median"])
+        h0_pair_pos.append(paired0["positive_pct"])
+        out["per_corpus"]["H0_repeated"].append(
+            per_corpus_record(rep, A, Bblock, C)
+        )
 
         X, paper, planted = simulate(rng, "planted")
         A, Bblock, C = audit(X, paper, rng)
         h1_A.append(float(np.median(list(A.values()))))
         h1_B.append(float(np.median(list(Bblock.values()))))
         h1_C.append(float(np.median(list(C.values()))))
+        paired1 = paired_log_summary(A, Bblock)
+        h1_pair_log.append(paired1["median"])
+        h1_pair_pos.append(paired1["positive_pct"])
+        out["per_corpus"]["H1_planted"].append(
+            per_corpus_record(rep, A, Bblock, C)
+        )
         pid = f"S{planted:02d}"
         planted_C.append(C[pid])
         rank = sorted(C, key=C.get, reverse=True).index(pid) + 1
@@ -199,19 +262,28 @@ def main() -> None:
         if Bblock:
             iid_B.append(float(np.median(list(Bblock.values()))))
         iid_C.append(float(np.median(list(C.values()))))
+        out["per_corpus"]["IID_rows"].append(
+            per_corpus_record(rep, A, Bblock, C)
+        )
 
         if (rep + 1) % 10 == 0:
-            print(f"fixed simulation {rep + 1}/{REPS}", flush=True)
+            print(f"fixed simulation {rep + 1}/{args.replicates}", flush=True)
 
     out["H0_repeated"] = {
         "full_ratio": summarise(h0_A),
         "whole_configuration_ratio": summarise(h0_B),
         "collapsed_ratio": summarise(h0_C),
+        "paired_log_A_Bblock": summarise(h0_pair_log),
+        "paired_log_A_Bblock_positive_corpora": int(np.sum(np.asarray(h0_pair_log) > 0)),
+        "paired_log_A_Bblock_mean_paper_positive_pct": float(np.mean(h0_pair_pos)),
     }
     out["H1_planted"] = {
         "full_ratio": summarise(h1_A),
         "whole_configuration_ratio": summarise(h1_B),
         "collapsed_ratio": summarise(h1_C),
+        "paired_log_A_Bblock": summarise(h1_pair_log),
+        "paired_log_A_Bblock_positive_corpora": int(np.sum(np.asarray(h1_pair_log) > 0)),
+        "paired_log_A_Bblock_mean_paper_positive_pct": float(np.mean(h1_pair_pos)),
         "planted_collapsed_ratio": summarise(planted_C),
         "planted_top1_pct": float(100 * np.mean(planted_top1)),
         "planted_above_2x_pct": float(100 * np.mean(planted_above2)),
@@ -223,12 +295,14 @@ def main() -> None:
     if iid_B:
         out["IID_rows"]["whole_configuration_ratio"] = summarise(iid_B)
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
         fh.write("\n")
-    print(json.dumps(out, indent=2))
-    print(f"wrote {OUT}")
+    print(json.dumps({
+        key: value for key, value in out.items() if key != "per_corpus"
+    }, indent=2))
+    print(f"wrote {args.out}")
 
 
 if __name__ == "__main__":

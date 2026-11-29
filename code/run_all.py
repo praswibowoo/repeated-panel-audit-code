@@ -43,10 +43,12 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "pcoafixed": ("pcoa_fixed", "fixed-evaluation Jaccard PCoA sensitivity", "~35 min"),
     "figfixed": ("make_fig_paired_contrast", "fixed-evaluation primary figure", "~2 s"),
     "figprisma": ("make_fig_prisma", "corpus provenance figure", "~2 s"),
+    "convergence1000": ("unit_revision_fixed", "1,000-draw canonical primary run", "~100 min"),
     "convergence500": ("unit_revision_fixed", "500-draw convergence run", "~50 min"),
     "strataexport": ("export_strata", "flat stratum and donor-pool exports", "~2 s"),
     "convergencecompare": ("compare_convergence", "100-versus-500 draw comparison", "~2 s"),
     "logsummary": ("summarize_log_contrasts", "derive log control-ratio summaries", "~5 s"),
+    "absdrift": ("summarize_absolute_drifts", "summarize absolute block and control drifts", "~2 s"),
     "dupaudit": ("duplicate_pair_audit", "verify frozen duplicate-pair audit frame", "~2 s"),
     "adjudicationprep": ("prepare_duplicate_adjudication", "prepare blind human-adjudication workbooks", "~3 s"),
     "types": ("build_matrix_types", "matrix-type map for the coverage rows", "~2 s"),
@@ -86,13 +88,14 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "table": ("table_checks", "legacy table-level summaries", "~10 s"),
     "rebuild": ("rebuild_events", "regenerate the primary event tables from the matrix", "~20 s"),
     "check": ("check_ees", "manuscript and number checks", "~5 s"),
+    "consistency": ("check_release_consistency", "release and canonical-value consistency check", "~2 s"),
     "verify": ("verify_package", "package self-check", "~10 s"),
 }
 
-ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence500", "strataexport", "convergencecompare", "logsummary", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
+ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
          "multiconfig", "iidnull", "perturb", "pertclust", "pertdir", "coherence", "threed",
          "tail", "balance", "flagged", "tailperm", "tailglobal", "q95corpus", "leverage", "q95cal", "holdout",
-         "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "verify"]
+         "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "consistency", "verify"]
 
 
 def run_step(name: str) -> None:
@@ -111,6 +114,14 @@ def run_step(name: str) -> None:
                     "sensitivity_full_curated.json",
                 ),
             ]
+        elif name == "convergence1000":
+            sys.argv += [
+                "--draws", "1000",
+                "--out", os.path.join(
+                    ROOT, "results", "unit_revision_fixed",
+                    "convergence_1000.json",
+                ),
+            ]
         elif name == "convergence500":
             sys.argv += [
                 "--draws", "500",
@@ -122,7 +133,7 @@ def run_step(name: str) -> None:
         result = module.run() if name in {"fixed3d", "rmsfixed"} else module.main()
     finally:
         sys.argv = saved_argv
-    if name == "check" and result not in (None, 0):
+    if name in {"check", "consistency"} and result not in (None, 0):
         raise SystemExit(result)
     print(f"-- {name} done in {time.time() - started:.1f}s", flush=True)
 
@@ -149,7 +160,7 @@ def main() -> int:
         # keep the canonical order regardless of how the user listed them
         order = [s for s in ORDER if s in selected]
     elif args.quick:
-        order = ["dupaudit", "adjudicationprep", "types", "panel", "pc2", "core", "allpaper", "simulation", "check", "verify"]
+        order = ["dupaudit", "adjudicationprep", "types", "panel", "pc2", "core", "allpaper", "simulation", "check", "consistency", "verify"]
     else:
         order = list(ORDER)
 

@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXED = ROOT / "results" / "unit_revision_fixed" / "common_contrast.json"
+FIXED_CANONICAL = ROOT / "results" / "unit_revision_fixed" / "convergence_1000.json"
+FIXED_FALLBACK = ROOT / "results" / "unit_revision_fixed" / "common_contrast.json"
+FIXED = FIXED_CANONICAL if FIXED_CANONICAL.exists() else FIXED_FALLBACK
 PCOA = ROOT / "results" / "unit_revision_fixed" / "pcoa_contrast.json"
 RMS = ROOT / "results" / "unit_revision_fixed" / "rms_sensitivity.json"
 FIXED3D = ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast.json"
@@ -69,6 +71,7 @@ def main() -> None:
     d = json.loads(FIXED.read_text())
     log_summary = json.loads(LOG_SUMMARY.read_text())
     log_methods = log_summary["methods"]
+    canonical_method = log_summary.get("canonical_method", "primary_2d_pca")
     vals: dict[str, str] = {}
     vals["PRIMARY_PAPERS"] = str(d["design"]["studies"])
     vals["PRIMARY_ROWS"] = str(d["design"]["rows"])
@@ -84,7 +87,7 @@ def main() -> None:
     vals.update(parts(d["designs"]["C"], "C_ALL"))
     vals.update(parts(d["contrasts"]["ABblock"], "AB_ALL"))
     vals.update(parts(d["contrasts"]["ABstudy"], "ABSTUDY_ALL"))
-    primary_all = log_methods["primary_2d_pca"]["sets"]["all_bstudy_eligible"]
+    primary_all = log_methods[canonical_method]["sets"]["all_bstudy_eligible"]
     vals.update(log_parts(primary_all["ABstudy"], "ABSTUDY_LOG_ALL"))
     vals.update(log_parts(primary_all["ABstudy"], "ABSTUDY_LOG"))
     # Keep the historical three-key rendering at its original precision.
@@ -140,17 +143,17 @@ def main() -> None:
         block = stratum["contrasts"]["ABblock"]
         vals.update(parts(block, f"ABBLOCK_BLOCK_{label}"))
         vals[f"ABBLOCK_BLOCK_{label}_N"] = str(block["n"])
-        log_set_values = log_methods["primary_2d_pca"]["sets"][log_set]
+        log_set_values = log_methods[canonical_method]["sets"][log_set]
         vals.update(log_parts(log_set_values["ABstudy"], f"ABSTUDY_LOG_BLOCK_{label}"))
         vals.update(log_parts(log_set_values["ABblock"], f"ABBLOCK_LOG_BLOCK_{label}"))
 
     for label, log_set in (("12_EXACT", "rows_12_exact"), ("18_EXACT", "rows_18_exact")):
-        log_set_values = log_methods["primary_2d_pca"]["sets"][log_set]
+        log_set_values = log_methods[canonical_method]["sets"][log_set]
         for contrast, contrast_prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
             prefix = f"{contrast_prefix}_LOG_BLOCK_{label}"
             vals.update(log_parts(log_set_values[contrast], prefix))
             vals[prefix + "_PAPERS"] = ", ".join(log_set_values[contrast]["papers"])
-            for paper, value in log_methods["primary_2d_pca"]["per_paper_log"][contrast].items():
+            for paper, value in log_methods[canonical_method]["per_paper_log"][contrast].items():
                 if paper in log_set_values[contrast]["papers"]:
                     vals[f"{prefix}_{paper}"] = f"{value:.4f}"
 
@@ -247,6 +250,43 @@ def main() -> None:
                 "NA" if comparison["positive_fraction_500"] is None
                 else f"{100 * comparison['positive_fraction_500']:.1f}"
             )
+
+    comparison_block = log_summary["primary_100_vs_500"].get("comparison", {})
+    for pair_key in ("100_vs_1000", "500_vs_1000"):
+        if pair_key not in comparison_block:
+            continue
+        pair_sets = comparison_block[pair_key]["sets"]
+        for log_set, label in (
+            ("all_bstudy_eligible", "ALL"),
+            ("rows_2_5", "BLOCK_2_5"),
+            ("rows_6_10", "BLOCK_6_10"),
+            ("rows_11_plus", "BLOCK_11_PLUS"),
+            ("rows_12_exact", "BLOCK_12_EXACT"),
+            ("rows_18_exact", "BLOCK_18_EXACT"),
+        ):
+            for contrast, contrast_prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
+                values = pair_sets[log_set][contrast]
+                prefix = f"{contrast_prefix}_LOG_{label}_{pair_key}"
+                vals[prefix + "_MEDIAN_EXTENDED"] = (
+                    "NA" if values["log_median_extended"] is None
+                    else f"{values['log_median_extended']:.4f}"
+                )
+                vals[prefix + "_DELTA"] = (
+                    "NA" if values["delta_log_median"] is None
+                    else f"{values['delta_log_median']:.4f}"
+                )
+                vals[prefix + "_MEDIAN_ABS_SHIFT"] = (
+                    "NA" if values["median_absolute_per_paper_shift"] is None
+                    else f"{values['median_absolute_per_paper_shift']:.4f}"
+                )
+                vals[prefix + "_MAX_ABS_SHIFT"] = (
+                    "NA" if values["maximum_absolute_per_paper_shift"] is None
+                    else f"{values['maximum_absolute_per_paper_shift']:.4f}"
+                )
+                vals[prefix + "_POS_PCT_EXTENDED"] = (
+                    "NA" if not values["n"]
+                    else f"{100 * values['positive_n_extended'] / values['n']:.1f}"
+                )
 
     # Preserve historical percentage keys and add explicit unit aliases.
     for key in list(vals):

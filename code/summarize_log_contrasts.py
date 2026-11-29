@@ -25,7 +25,9 @@ SOURCE_SPECS = [
     ("primary_rms", "rms_sensitivity.json"),
     ("full_curated_2d_pca", "sensitivity_full_curated.json"),
     ("primary_2d_pca_500", "convergence_500.json"),
+    ("primary_2d_pca_1000", "convergence_1000.json"),
 ]
+CANONICAL = "primary_2d_pca_1000"
 CONTRAST_CONTROLS = {"ABstudy": "Bstudy", "ABblock": "Bblock"}
 ROW_SETS = [
     ("all_bstudy_eligible", "All Bstudy-eligible papers", None, None),
@@ -212,7 +214,7 @@ def build_method(method: str, filename: str, data: dict) -> dict:
 
 
 def build_donor_strata(data: dict, methods: dict) -> dict:
-    primary = methods["primary_2d_pca"]
+    primary = methods[CANONICAL]
     result = {}
     for contrast, control in CONTRAST_CONTROLS.items():
         donor_field = "whole_study_donors" if control == "Bstudy" else "exact_block_donors"
@@ -234,33 +236,92 @@ def build_donor_strata(data: dict, methods: dict) -> dict:
     return result
 
 
-def build_convergence(methods: dict) -> dict:
-    base = methods["primary_2d_pca"]
-    extended = methods["primary_2d_pca_500"]
+def compare_draw_counts(base: dict, extended: dict) -> dict:
+    """Compare stored per-paper log contrasts across two draw counts."""
     sets = {}
     for set_id, _label, _low, _high in ROW_SETS:
         sets[set_id] = {}
         for contrast in CONTRAST_CONTROLS:
-            x = base["sets"][set_id][contrast]
-            y = extended["sets"][set_id][contrast]
+            papers = sorted(
+                set(base["per_paper_log"][contrast])
+                .intersection(extended["per_paper_log"][contrast])
+                .intersection(base["sets"][set_id][contrast]["papers"])
+            )
+            x = np.asarray(
+                [base["per_paper_log"][contrast][p] for p in papers], float
+            )
+            y = np.asarray(
+                [extended["per_paper_log"][contrast][p] for p in papers], float
+            )
+            delta = y - x
             sets[set_id][contrast] = {
-                "n_100": x["n"],
-                "n_500": y["n"],
-                "log_median_100": x["log_median"],
-                "log_median_500": y["log_median"],
-                "delta_log_median_500_minus_100": (
-                    None if x["log_median"] is None or y["log_median"] is None
-                    else y["log_median"] - x["log_median"]
+                "n": int(len(papers)),
+                "base_draws": base["draws"],
+                "extended_draws": extended["draws"],
+                "log_median_base": (
+                    float(np.median(x)) if len(x) else None
                 ),
-                "positive_n_100": x["positive_n"],
-                "positive_n_500": y["positive_n"],
-                "positive_fraction_100": x["positive_fraction"],
-                "positive_fraction_500": y["positive_fraction"],
+                "log_median_extended": (
+                    float(np.median(y)) if len(y) else None
+                ),
+                "delta_log_median": (
+                    float(np.median(y) - np.median(x)) if len(x) else None
+                ),
+                "median_absolute_per_paper_shift": (
+                    float(np.median(np.abs(delta))) if len(delta) else None
+                ),
+                "maximum_absolute_per_paper_shift": (
+                    float(np.max(np.abs(delta))) if len(delta) else None
+                ),
+                "median_signed_per_paper_shift": (
+                    float(np.median(delta)) if len(delta) else None
+                ),
+                "positive_n_base": int(np.sum(x > 0)) if len(x) else 0,
+                "positive_n_extended": int(np.sum(y > 0)) if len(y) else 0,
             }
     return {
         "base_source": base["source"],
         "extended_source": extended["source"],
         "sets": sets,
+    }
+
+
+def build_convergence(methods: dict) -> dict:
+    base = methods["primary_2d_pca"]
+    mid = methods["primary_2d_pca_500"]
+    canonical = methods[CANONICAL]
+    old = compare_draw_counts(base, mid)
+    comparison = {
+        "100_vs_500": old,
+        "100_vs_1000": compare_draw_counts(base, canonical),
+        "500_vs_1000": compare_draw_counts(mid, canonical),
+        "canonical": CANONICAL,
+        "canonical_draws": canonical["draws"],
+    }
+    legacy_sets = {}
+    for set_id, contrasts in old["sets"].items():
+        legacy_sets[set_id] = {}
+        for contrast, values in contrasts.items():
+            legacy_sets[set_id][contrast] = {
+                "n_100": values["n"],
+                "n_500": values["n"],
+                "log_median_100": values["log_median_base"],
+                "log_median_500": values["log_median_extended"],
+                "delta_log_median_500_minus_100": values["delta_log_median"],
+                "positive_n_100": values["positive_n_base"],
+                "positive_n_500": values["positive_n_extended"],
+                "positive_fraction_100": (
+                    values["positive_n_base"] / values["n"] if values["n"] else None
+                ),
+                "positive_fraction_500": (
+                    values["positive_n_extended"] / values["n"] if values["n"] else None
+                ),
+            }
+    return {
+        "base_source": base["source"],
+        "extended_source": mid["source"],
+        "sets": legacy_sets,
+        "comparison": comparison,
     }
 
 
@@ -374,13 +435,13 @@ def main() -> int:
         loaded[filename] = data
         methods[method] = build_method(method, filename, data)
 
-    primary_data = loaded["common_contrast.json"]
+    canonical_data = loaded["convergence_1000.json"]
     # One seed-42 stream is consumed in the documented Bstudy-then-Bblock order.
     rng = np.random.default_rng(SEED)
     two_level = {}
     for contrast, control in CONTRAST_CONTROLS.items():
-        papers = eligible_papers(primary_data, contrast)
-        two_level[contrast] = two_level_log_bootstrap(primary_data, papers, control, rng)
+        papers = eligible_papers(canonical_data, contrast)
+        two_level[contrast] = two_level_log_bootstrap(canonical_data, papers, control, rng)
 
     summary = {
         "schema_version": 1,
@@ -421,8 +482,11 @@ def main() -> int:
                 "random_stream_order": ["ABstudy", "ABblock"],
             },
         },
+        "canonical_method": CANONICAL,
+        "canonical_source": methods[CANONICAL]["source"],
+        "canonical_draws": methods[CANONICAL]["draws"],
         "methods": methods,
-        "primary_donor_count": build_donor_strata(primary_data, methods),
+        "primary_donor_count": build_donor_strata(canonical_data, methods),
         "primary_two_level_log": two_level,
         "primary_100_vs_500": build_convergence(methods),
     }
@@ -434,7 +498,7 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    overall = methods["primary_2d_pca"]["sets"]["all_bstudy_eligible"]["ABstudy"]
+    overall = methods[CANONICAL]["sets"]["all_bstudy_eligible"]["ABstudy"]
     print(f"wrote {OUT_JSON}")
     print(f"wrote {OUT_CSV} ({len(rows)} rows)")
     print(

@@ -12,7 +12,9 @@ from matplotlib.colors import Normalize
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COMMON = os.path.join(ROOT, "results", "unit_revision_fixed", "common_contrast.json")
+CANONICAL = os.path.join(ROOT, "results", "unit_revision_fixed", "convergence_1000.json")
+FALLBACK = os.path.join(ROOT, "results", "unit_revision_fixed", "common_contrast.json")
+COMMON = CANONICAL if os.path.exists(CANONICAL) else FALLBACK
 OUT = os.path.join(ROOT, "figures", "fig_paired_contrast.pdf")
 
 
@@ -60,7 +62,7 @@ def main() -> None:
     strata = [
         ("2–5", (rows >= 2) & (rows <= 5), "#55a868", False),
         ("6–10", (rows >= 6) & (rows <= 10), "#c44e52", False),
-        ("≥11 (exploratory)", rows >= 11, "#8172b3", True),
+        ("≥11", rows >= 11, "#8172b3", True),
     ]
     rng = np.random.default_rng(20261128)
     for label, mask, color, secondary in strata:
@@ -85,17 +87,17 @@ def main() -> None:
 
     ax.axhline(0.0, ls="--", lw=0.8, color="0.35")
     ax.set_xlabel("Focal rows per paper $n_s$")
-    ax.set_ylabel("$\\log(R_s^{\\mathrm{A}}/R_s^{\\mathrm{Bstudy}})$")
+    ax.set_ylabel("$\\ln(R_s^{\\mathrm{A}}/R_s^{\\mathrm{Bstudy}})$")
     ax.set_title("(b) Log control ratio by block size")
     ax.set_xticks(sorted(set(rows.astype(int))))
-    ax.legend(title="Rows", frameon=False, loc="upper left", ncol=2)
+    ax.legend(title="Rows", frameon=False, loc="upper left", ncol=1, fontsize=7)
     low, high = float(L.min()), float(L.max())
     pad = 0.08 * (high - low if high > low else 1.0)
     ax.set_ylim(low - pad, high + pad)
 
     for paper, xytext, ha in (
-        ("B002", (16.4, 1.62), "right"),
-        ("B128", (16.4, -0.55), "right"),
+        ("B002", (15.2, 1.55), "right"),
+        ("B128", (15.2, -0.55), "right"),
     ):
         i = eligible.index(paper)
         donor_count = int(d["meta"][paper]["whole_study_donors"])
@@ -110,7 +112,8 @@ def main() -> None:
         "Title": "Fixed-evaluation whole-paper log control ratio",
         "Subject": (
             f"Primary corpus; {len(eligible)} eligible single-configuration papers; "
-            "log control ratio co-primary and raw ratio difference secondary"
+            f"{d['design']['draws']} donor draws; log control ratio co-primary "
+            "and raw ratio difference secondary"
         ),
         "Keywords": "log control ratio, co-primary, Bstudy, block size",
     })

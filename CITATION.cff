@@ -1,7 +1,7 @@
 cff-version: 1.2.1
 message: "If you use this code, cite the paper and this release."
 title: "Row-count versus whole-paper controls for repeated binary coverage blocks"
-abstract: "Audited proof-of-concept fixed-evaluation deletion-control analysis with co-primary log control ratios, secondary raw ratio differences, and exhaustive nested whole-paper and configuration donor pools."
+abstract: "Audited proof-of-concept fixed-evaluation deletion-control analysis with 1,000-draw canonical Monte Carlo controls, co-primary natural-log control ratios, secondary raw ratio differences, absolute drift summaries, and exhaustive nested whole-paper and configuration donor pools."
 type: software
 authors:
   - family-names: Wibowo
@@ -12,7 +12,7 @@ authors:
     orcid: "https://orcid.org/0000-0001-8400-7469"
   - family-names: Kiyoki
     given-names: Yasushi
-version: 1.11.0
+version: 1.12.0
 date-released: "2026-11-29"
 license: MIT
 url: "https://github.com/praswibowoo/repeated-panel-audit-code"
