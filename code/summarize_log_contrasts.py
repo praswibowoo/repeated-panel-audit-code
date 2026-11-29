@@ -47,6 +47,7 @@ DONOR_GROUPS = [
 CONDITIONAL_BOOTSTRAPS = 10_000
 TWO_LEVEL_BOOTSTRAPS = 5_000
 SEED = 42
+DONOR_ZERO_TOL = 1e-12
 
 
 def eligible_papers(data: dict, contrast: str) -> list[str]:
@@ -85,8 +86,8 @@ def donor_pool_summary(data: dict, papers: list[str]) -> dict:
             "iqr_lo": None, "iqr_hi": None, "min": None, "max": None,
             "positive_n": 0, "negative_n": 0, "zero_n": 0,
             "positive_fraction": None, "negative_fraction": None,
-            "zero_fraction": None, "unit": "papers",
-            "definition": "log(m_Bstudy / m_Bblock)",
+            "zero_fraction": None, "zero_tolerance": DONOR_ZERO_TOL,
+            "unit": "papers", "definition": "log(m_Bstudy / m_Bblock)",
         }
     # R_Bblock / R_Bstudy = m_Bstudy / m_Bblock because the focal numerator is shared.
     values = np.asarray([
@@ -94,7 +95,10 @@ def donor_pool_summary(data: dict, papers: list[str]) -> dict:
         for p in papers
     ], dtype=float)
     q = np.quantile(values, [0.25, 0.5, 0.75])
-    clean = lambda x: 0.0 if abs(float(x)) < 1e-12 else float(x)
+    clean = lambda x: 0.0 if abs(float(x)) < DONOR_ZERO_TOL else float(x)
+    positive = values > DONOR_ZERO_TOL
+    negative = values < -DONOR_ZERO_TOL
+    zero = ~(positive | negative)
     return {
         "n": int(len(papers)),
         "papers": list(papers),
@@ -104,12 +108,13 @@ def donor_pool_summary(data: dict, papers: list[str]) -> dict:
         "iqr_hi": clean(q[2]),
         "min": clean(np.min(values)),
         "max": clean(np.max(values)),
-        "positive_n": int(np.sum(values > 0)),
-        "negative_n": int(np.sum(values < 0)),
-        "zero_n": int(np.sum(values == 0)),
-        "positive_fraction": float(np.mean(values > 0)),
-        "negative_fraction": float(np.mean(values < 0)),
-        "zero_fraction": float(np.mean(values == 0)),
+        "positive_n": int(np.sum(positive)),
+        "negative_n": int(np.sum(negative)),
+        "zero_n": int(np.sum(zero)),
+        "positive_fraction": float(np.mean(positive)),
+        "negative_fraction": float(np.mean(negative)),
+        "zero_fraction": float(np.mean(zero)),
+        "zero_tolerance": DONOR_ZERO_TOL,
         "unit": "papers",
         "definition": "log(m_Bstudy / m_Bblock)",
     }
@@ -535,7 +540,7 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
             row.update({key: values.get(key) for key in (
                 "n", "papers", "median", "mean", "iqr_lo", "iqr_hi", "min", "max",
                 "positive_n", "negative_n", "zero_n", "positive_fraction",
-                "negative_fraction", "zero_fraction", "unit", "definition",
+                "negative_fraction", "zero_fraction", "zero_tolerance", "unit", "definition",
             )})
             row["papers"] = ";".join(row["papers"])
             rows.append(row)
@@ -618,7 +623,7 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         "median_absolute_per_paper_shift", "maximum_absolute_per_paper_shift",
         "median_signed_per_paper_shift", "delta_log_median_500_minus_100",
         "papers", "mean", "negative_n", "zero_n", "negative_fraction", "zero_fraction",
-        "unit", "definition", "batch_size", "n_batches", "batch_min", "batch_median",
+        "zero_tolerance", "unit", "definition", "batch_size", "n_batches", "batch_min", "batch_median",
         "batch_max", "positive_batches",
     ]
     present = set().union(*(row.keys() for row in rows))
@@ -645,7 +650,7 @@ def main() -> int:
         two_level[contrast] = two_level_log_bootstrap(canonical_data, papers, control, rng)
 
     summary = {
-        "schema_version": 3,
+        "schema_version": 4,
         "derived_from": [f"results/unit_revision_fixed/{name}" for _method, name in SOURCE_SPECS],
         "estimand": {
             "primary": "L_s = log(R_s^A / R_s^Bstudy)",

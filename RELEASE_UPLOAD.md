@@ -1,68 +1,52 @@
-# Release record — v1.13.0-2026-11-29
+# Release record — v1.13.1-2026-11-29
 
-Status: precision-and-interpretation release `v1.13.0-2026-11-29` on
-`revision/q1-scope`. The preceding `v1.12.1-2026-11-29` tag remains immutable.
+Status: tolerance-and-framing cleanup `v1.13.1-2026-11-29` on
+`revision/q1-scope`. The preceding `v1.13.0-2026-11-29` tag remains immutable.
 No Zenodo version is required because the deposited numeric data files did not
 change.
 
 ## Corrections
 
-- Full-curated 2-D PCA now uses a canonical 1,000-draw run; the 100-draw file is
-  retained as a convergence baseline.
-- Exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` is reported for
-  primary and full-curated corpora. Its median is zero in both; manuscript
-  language no longer calls the ordering of separate medians a median reversal.
-- 100-draw 3-D, PCoA, RMS, and full-curated sensitivity batch diagnostics are
-  deposited in `log_contrast_summary.json/.csv`.
-- Section 2.2 states the exact multiplicative meaning of `exp(L_ABstudy)` and
-  the mechanical coupling of exhaustive within-stratum donor pools.
-- Binary-PCA double-zero geometry, a concrete B004 repeated-row example, and
-  fallback guidance for multi-configuration-heavy corpora are added.
-- Revision-artifact prose is smoothed; B052 is correctly assigned to the 6–10-row
-  stratum; coder roles are identified; Figure 1b uses `log`; Table S5 is
-  reorganized into primary-log and secondary-raw panels.
-- Figure S1 caption explicitly places the seven API page-overlap records within
-  the duplicate-removal count.
+- Exact paired donor-pool zero counts now use an explicit `1e-12` tolerance:
+  primary 28 positive/16 negative/30 zero; full-curated 7/37/48.
+- Main text and SI now report the nonzero sign shift and the outlier-sensitive
+  full-curated mean; B169 (+0.953) changes the full mean from +0.008 to −0.002
+  when omitted.
+- Section 2.4 identifies the blinded human primary coder and distinguishes the
+  separate AI-assisted source review from human adjudication.
+- Table 1 defines the 122-paper/730-row all-paper set and its five excluded
+  papers (14 rows).
+- Section 3.4 specifies ten 10-draw sensitivity batches.
+- Section 3.2 labels unrounded exponent inputs; the 6–10-row translation remains
+  `exp(0.760) ≈ 2.14`.
+- Abstract Bblock wording, 12-row donor-clique reminder, pooled-median wording,
+  and conceptual dash consistency are polished.
+- Package versions and Zenodo DOI were rechecked against the execution
+  environment and live record.
 
 ## Verification sequence
 
 ```bash
-python3 code/build_primary_corpus.py
-python3 code/audit_correction_impact.py
-python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
-python3 code/unit_revision_fixed.py --draws 1000 --matrix data/coverage_matrix.csv --out results/unit_revision_fixed/sensitivity_full_curated_1000.json
-python3 code/unit_revision_fixed.py --draws 100
-python3 code/unit_revision_fixed.py --draws 500 --out results/unit_revision_fixed/convergence_500.json
-python3 code/fixed3d_sensitivity.py
-python3 code/pcoa_fixed.py --draws 100
-python3 code/rms_fixed_sensitivity.py
-python3 code/control_balance_fixed.py
-python3 code/simulation_fixed.py --replicates 100
 python3 code/summarize_log_contrasts.py
-python3 code/summarize_absolute_drifts.py
 python3 code/render_fixed_values.py
-python3 code/make_fig_paired_contrast.py
-python3 code/make_fig_prisma.py
-python3 code/export_strata.py
-python3 code/compare_convergence.py
 python3 code/refresh_release_hashes.py
 python3 code/check_release_consistency.py --require-manuscript
 python3 code/verify_package.py
 shasum -a 256 -c SHA256SUMS
 ```
 
-Primary and full-curated 2-D PCA use 1,000 canonical draws. Primary 100/500 and
-full-curated 100 draws are convergence baselines. The 3-D, PCoA, and RMS
-sensitivities remain 100-draw checks with batch diagnostics.
+No 1,000-draw analysis or synthetic simulation was rerun. Canonical JSON outputs
+were unchanged; only derived summaries, manuscript wording, and release metadata
+were updated.
 
 ## Release actions
 
 ```bash
 git add -A
-git commit -m "Release v1.13.0-2026-11-29: full-curated precision and donor-pool interpretation"
-git tag -a v1.13.0-2026-11-29 -m "Full-curated precision and donor-pool interpretation"
+git commit -m "Release v1.13.1-2026-11-29: tolerance-consistent donor counts and transparent framing"
+git tag -a v1.13.1-2026-11-29 -m "Tolerance-consistent donor counts and transparent framing"
 git push origin revision/q1-scope
-git push origin v1.13.0-2026-11-29
+git push origin v1.13.1-2026-11-29
 ```
 
 The manuscript data-availability link points to this immutable code-release

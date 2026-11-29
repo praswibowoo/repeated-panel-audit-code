@@ -1,5 +1,5 @@
 {
-  "release": "v1.13.0-2026-11-29",
+  "release": "v1.13.1-2026-11-29",
   "date": "2026-11-29",
   "files": [
     {
@@ -15,12 +15,12 @@
     {
       "path": "CITATION.cff",
       "bytes": 1046,
-      "sha256": "018a9cb60ea651a8a991f197993d6bc6e2b578af19da70bcd08a6640f357322b"
+      "sha256": "a7ace6a6ece58559ccb3b72c34d25ca28c99cac98603fbff369e94d44e37e7b3"
     },
     {
       "path": "DATA_PROVENANCE.md",
       "bytes": 8696,
-      "sha256": "26e6be510e1537156f02c6301c0676bc0c9bad62cf97ef60fb6e224f870d5b4e"
+      "sha256": "8144c36e8f32ca3058a41ecb8765c70dbcfec485028dfa3bf7ae404501c61ef5"
     },
     {
       "path": "LICENSE",
@@ -29,18 +29,18 @@
     },
     {
       "path": "README.md",
-      "bytes": 8616,
-      "sha256": "345275b4e8870fe4edbeb906d0091795df2c11443011df72fb0fd0468862f843"
+      "bytes": 8780,
+      "sha256": "d220de120d21672fcb2723b58fe8ab84a6623970aaa336cb0daca560a619b496"
     },
     {
       "path": "RELEASE_ID.txt",
       "bytes": 19,
-      "sha256": "27c0b412228a535e855fda69655da9813d562bf5ef2f87aff5d1fb01c8bfbb75"
+      "sha256": "b32dbd87a98476408ccd603779a9cd4744e42f260ff0a416e10d714005268b01"
     },
     {
       "path": "RELEASE_UPLOAD.md",
-      "bytes": 3193,
-      "sha256": "b1a21e2068a2cb61e737ce7e35a3805a4e22bd40706f442a4602b2337e5581d4"
+      "bytes": 2148,
+      "sha256": "7473be944bc6e80d0d88f0d2f39c7cd43d90d56c5430a4c05d22a8904af2ed21"
     },
     {
       "path": "ZENODO_UPDATE.md",
@@ -50,7 +50,7 @@
     {
       "path": "code/README.md",
       "bytes": 6289,
-      "sha256": "ab0b79b2072f4f809ed1715ba9d906434c226f732c1f419424b31574960a6f93"
+      "sha256": "7886d52807aad222347692c56cf9098b7c3f5a28668976c3c31150cb19fbf7c1"
     },
     {
       "path": "code/all_paper_audit.py",
@@ -114,8 +114,8 @@
     },
     {
       "path": "code/check_release_consistency.py",
-      "bytes": 11251,
-      "sha256": "a0a45ea460ff3a33036dcd8f957400a729292edac8a8fe677f00ca6a34ecba8c"
+      "bytes": 11934,
+      "sha256": "00c0abf1b3d9b0f68d58b1dd7eec504a9380d9370ba5633d2cadc832a68d442d"
     },
     {
       "path": "code/coherence_control.py",
@@ -399,8 +399,8 @@
     },
     {
       "path": "code/summarize_log_contrasts.py",
-      "bytes": 31063,
-      "sha256": "4d1f300b400e425561f7ebe0288343ef447cf75fe7ac9202abf7064e6f106c0a"
+      "bytes": 31298,
+      "sha256": "770585275378cb72335f198a31abf0611f9dccde0bd8f2a55c9432fad19a00f2"
     },
     {
       "path": "code/supplementary_checks.py",
@@ -454,8 +454,8 @@
     },
     {
       "path": "code/verify_package.py",
-      "bytes": 56175,
-      "sha256": "ebe02396a5aea60e2a273e9a6bb83d70246e43091b2ad84fef56713bec3228a9"
+      "bytes": 56900,
+      "sha256": "9cd9c1f2893fd3123bbd08cff4a2a4ecb5d414686b42e07b61032b143846ccef"
     },
     {
       "path": "code/water_only_check.py",
@@ -1133,6 +1133,11 @@
       "sha256": "587f5f24d63791a4b3a18f5577dbecac961791e6ebd41182194900ae8a062aef"
     },
     {
+      "path": "docs/audit/REVISION_2026-11-29_V1.13.1_AUDIT.md",
+      "bytes": 3623,
+      "sha256": "cbdfe6b36d34adae4d3ef00d83e821bbe158d7a51c0b66fa9b209a8208520b96"
+    },
+    {
       "path": "docs/audit/REVISION_2026-11-29_V1.13_AUDIT.md",
       "bytes": 5229,
       "sha256": "7583a0d8d4eb7f976a244d77ebdc173a87314e837274177daf0f3ff466d3eb05"
@@ -1449,8 +1454,8 @@
     },
     {
       "path": "results/unit_revision_fixed/README.md",
-      "bytes": 3274,
-      "sha256": "10cfc3ee364d8681b54f322953c3c12fd02ce8aab8a585b82f278ac845c7e41c"
+      "bytes": 3424,
+      "sha256": "2233e19c231eb2e69c814093d244dd52b701e9533ae6656a5a268c375bfc8f3a"
     },
     {
       "path": "results/unit_revision_fixed/absolute_drift_summary.csv",
@@ -1504,18 +1509,18 @@
     },
     {
       "path": "results/unit_revision_fixed/log_contrast_summary.csv",
-      "bytes": 95833,
-      "sha256": "f8acf4065a89ef3401deb37da409e6f82a24b1b772184237721dff8942ddf7f0"
+      "bytes": 96421,
+      "sha256": "17916e6c56221d6523b1dc18ca7fb61396605f91e6970a25d833386b3712d6b2"
     },
     {
       "path": "results/unit_revision_fixed/log_contrast_summary.json",
-      "bytes": 370719,
-      "sha256": "27dbf17e24805aacae0b2dba5809d6d187721d960ea57d07f1f4b6cc175bec65"
+      "bytes": 372840,
+      "sha256": "dd17077a272fa2d8444dd4bad9874e3d6a6d92909b769fd1601d8ccf7b20afe7"
     },
     {
       "path": "results/unit_revision_fixed/manuscript_values.json",
       "bytes": 24846,
-      "sha256": "f97f91546e556c12d1f3302785239a7e4dc35f9a9b9e8361e00f0430fc3c8025"
+      "sha256": "163d50e624796e720b5510591816ca5b2c6caf9b9c657b58f9f2a4d5b27a5c3b"
     },
     {
       "path": "results/unit_revision_fixed/pcoa_contrast.json",

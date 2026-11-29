@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "derived_from": [
     "results/unit_revision_fixed/common_contrast.json",
     "results/unit_revision_fixed/fixed3d_contrast.json",
@@ -925,12 +925,13 @@
           "iqr_hi": 0.09810483436431854,
           "min": -0.06263613300688269,
           "max": 0.6531272711955475,
-          "positive_n": 31,
-          "negative_n": 19,
-          "zero_n": 24,
-          "positive_fraction": 0.4189189189189189,
-          "negative_fraction": 0.25675675675675674,
-          "zero_fraction": 0.32432432432432434,
+          "positive_n": 28,
+          "negative_n": 16,
+          "zero_n": 30,
+          "positive_fraction": 0.3783783783783784,
+          "negative_fraction": 0.21621621621621623,
+          "zero_fraction": 0.40540540540540543,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -991,12 +992,13 @@
           "iqr_hi": 0.13335259146990033,
           "min": -0.06263613300688269,
           "max": 0.27567488991564254,
-          "positive_n": 28,
-          "negative_n": 19,
-          "zero_n": 0,
-          "positive_fraction": 0.5957446808510638,
-          "negative_fraction": 0.40425531914893614,
-          "zero_fraction": 0.0,
+          "positive_n": 25,
+          "negative_n": 16,
+          "zero_n": 6,
+          "positive_fraction": 0.5319148936170213,
+          "negative_fraction": 0.3404255319148936,
+          "zero_fraction": 0.1276595744680851,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -1036,6 +1038,7 @@
           "positive_fraction": 0.15,
           "negative_fraction": 0.0,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -1062,6 +1065,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -1086,6 +1090,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -1107,6 +1112,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -1959,12 +1965,13 @@
           "iqr_hi": 0.08481486943269193,
           "min": -0.26043340186643543,
           "max": 1.224484031962388,
-          "positive_n": 29,
-          "negative_n": 21,
-          "zero_n": 24,
-          "positive_fraction": 0.3918918918918919,
-          "negative_fraction": 0.28378378378378377,
-          "zero_fraction": 0.32432432432432434,
+          "positive_n": 28,
+          "negative_n": 16,
+          "zero_n": 30,
+          "positive_fraction": 0.3783783783783784,
+          "negative_fraction": 0.21621621621621623,
+          "zero_fraction": 0.40540540540540543,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -2025,12 +2032,13 @@
           "iqr_hi": 0.09695319508915431,
           "min": -0.26043340186643543,
           "max": 0.2023603320385256,
-          "positive_n": 26,
-          "negative_n": 21,
-          "zero_n": 0,
-          "positive_fraction": 0.5531914893617021,
-          "negative_fraction": 0.44680851063829785,
-          "zero_fraction": 0.0,
+          "positive_n": 25,
+          "negative_n": 16,
+          "zero_n": 6,
+          "positive_fraction": 0.5319148936170213,
+          "negative_fraction": 0.3404255319148936,
+          "zero_fraction": 0.1276595744680851,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -2070,6 +2078,7 @@
           "positive_fraction": 0.15,
           "negative_fraction": 0.0,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -2096,6 +2105,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -2120,6 +2130,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -2141,6 +2152,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -2993,12 +3005,13 @@
           "iqr_hi": 0.0222734643109554,
           "min": -0.11003590225144445,
           "max": 0.5028482809124664,
-          "positive_n": 25,
+          "positive_n": 21,
           "negative_n": 24,
-          "zero_n": 25,
-          "positive_fraction": 0.33783783783783783,
+          "zero_n": 29,
+          "positive_fraction": 0.28378378378378377,
           "negative_fraction": 0.32432432432432434,
-          "zero_fraction": 0.33783783783783783,
+          "zero_fraction": 0.3918918918918919,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -3059,12 +3072,13 @@
           "iqr_hi": 0.035166313044884046,
           "min": -0.0908111418093302,
           "max": 0.5028482809124664,
-          "positive_n": 23,
+          "positive_n": 19,
           "negative_n": 23,
-          "zero_n": 1,
-          "positive_fraction": 0.48936170212765956,
+          "zero_n": 5,
+          "positive_fraction": 0.40425531914893614,
           "negative_fraction": 0.48936170212765956,
-          "zero_fraction": 0.02127659574468085,
+          "zero_fraction": 0.10638297872340426,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -3104,6 +3118,7 @@
           "positive_fraction": 0.1,
           "negative_fraction": 0.05,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -3130,6 +3145,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -3154,6 +3170,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -3175,6 +3192,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -4033,6 +4051,7 @@
           "positive_fraction": 0.4594594594594595,
           "negative_fraction": 0.21621621621621623,
           "zero_fraction": 0.32432432432432434,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -4099,6 +4118,7 @@
           "positive_fraction": 0.6595744680851063,
           "negative_fraction": 0.3404255319148936,
           "zero_fraction": 0.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -4138,6 +4158,7 @@
           "positive_fraction": 0.15,
           "negative_fraction": 0.0,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -4164,6 +4185,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -4188,6 +4210,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -4209,6 +4232,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -5193,6 +5217,7 @@
           "positive_fraction": 0.07608695652173914,
           "negative_fraction": 0.40217391304347827,
           "zero_fraction": 0.5217391304347826,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -5269,6 +5294,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.6491228070175439,
           "zero_fraction": 0.3508771929824561,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -5314,6 +5340,7 @@
           "positive_fraction": 0.2692307692307692,
           "negative_fraction": 0.0,
           "zero_fraction": 0.7307692307692307,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -5342,6 +5369,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -5366,6 +5394,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -5387,6 +5416,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -6371,6 +6401,7 @@
           "positive_fraction": 0.07608695652173914,
           "negative_fraction": 0.40217391304347827,
           "zero_fraction": 0.5217391304347826,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -6447,6 +6478,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.6491228070175439,
           "zero_fraction": 0.3508771929824561,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -6492,6 +6524,7 @@
           "positive_fraction": 0.2692307692307692,
           "negative_fraction": 0.0,
           "zero_fraction": 0.7307692307692307,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -6520,6 +6553,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -6544,6 +6578,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -6565,6 +6600,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -7417,12 +7453,13 @@
           "iqr_hi": 0.09810483436431854,
           "min": -0.06263613300688269,
           "max": 0.6531272711955475,
-          "positive_n": 31,
-          "negative_n": 19,
-          "zero_n": 24,
-          "positive_fraction": 0.4189189189189189,
-          "negative_fraction": 0.25675675675675674,
-          "zero_fraction": 0.32432432432432434,
+          "positive_n": 28,
+          "negative_n": 16,
+          "zero_n": 30,
+          "positive_fraction": 0.3783783783783784,
+          "negative_fraction": 0.21621621621621623,
+          "zero_fraction": 0.40540540540540543,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -7483,12 +7520,13 @@
           "iqr_hi": 0.13335259146990033,
           "min": -0.06263613300688269,
           "max": 0.27567488991564254,
-          "positive_n": 28,
-          "negative_n": 19,
-          "zero_n": 0,
-          "positive_fraction": 0.5957446808510638,
-          "negative_fraction": 0.40425531914893614,
-          "zero_fraction": 0.0,
+          "positive_n": 25,
+          "negative_n": 16,
+          "zero_n": 6,
+          "positive_fraction": 0.5319148936170213,
+          "negative_fraction": 0.3404255319148936,
+          "zero_fraction": 0.1276595744680851,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -7528,6 +7566,7 @@
           "positive_fraction": 0.15,
           "negative_fraction": 0.0,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -7554,6 +7593,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -7578,6 +7618,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -7599,6 +7640,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -8451,12 +8493,13 @@
           "iqr_hi": 0.09810483436431854,
           "min": -0.06263613300688269,
           "max": 0.6531272711955475,
-          "positive_n": 31,
-          "negative_n": 19,
-          "zero_n": 24,
-          "positive_fraction": 0.4189189189189189,
-          "negative_fraction": 0.25675675675675674,
-          "zero_fraction": 0.32432432432432434,
+          "positive_n": 28,
+          "negative_n": 16,
+          "zero_n": 30,
+          "positive_fraction": 0.3783783783783784,
+          "negative_fraction": 0.21621621621621623,
+          "zero_fraction": 0.40540540540540543,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -8517,12 +8560,13 @@
           "iqr_hi": 0.13335259146990033,
           "min": -0.06263613300688269,
           "max": 0.27567488991564254,
-          "positive_n": 28,
-          "negative_n": 19,
-          "zero_n": 0,
-          "positive_fraction": 0.5957446808510638,
-          "negative_fraction": 0.40425531914893614,
-          "zero_fraction": 0.0,
+          "positive_n": 25,
+          "negative_n": 16,
+          "zero_n": 6,
+          "positive_fraction": 0.5319148936170213,
+          "negative_fraction": 0.3404255319148936,
+          "zero_fraction": 0.1276595744680851,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -8562,6 +8606,7 @@
           "positive_fraction": 0.15,
           "negative_fraction": 0.0,
           "zero_fraction": 0.85,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -8588,6 +8633,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -8612,6 +8658,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         },
@@ -8633,6 +8680,7 @@
           "positive_fraction": 0.0,
           "negative_fraction": 0.0,
           "zero_fraction": 1.0,
+          "zero_tolerance": 1e-12,
           "unit": "papers",
           "definition": "log(m_Bstudy / m_Bblock)"
         }
@@ -10936,12 +10984,13 @@
       "iqr_hi": 0.09810483436431854,
       "min": -0.06263613300688269,
       "max": 0.6531272711955475,
-      "positive_n": 31,
-      "negative_n": 19,
-      "zero_n": 24,
-      "positive_fraction": 0.4189189189189189,
-      "negative_fraction": 0.25675675675675674,
-      "zero_fraction": 0.32432432432432434,
+      "positive_n": 28,
+      "negative_n": 16,
+      "zero_n": 30,
+      "positive_fraction": 0.3783783783783784,
+      "negative_fraction": 0.21621621621621623,
+      "zero_fraction": 0.40540540540540543,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11002,12 +11051,13 @@
       "iqr_hi": 0.13335259146990033,
       "min": -0.06263613300688269,
       "max": 0.27567488991564254,
-      "positive_n": 28,
-      "negative_n": 19,
-      "zero_n": 0,
-      "positive_fraction": 0.5957446808510638,
-      "negative_fraction": 0.40425531914893614,
-      "zero_fraction": 0.0,
+      "positive_n": 25,
+      "negative_n": 16,
+      "zero_n": 6,
+      "positive_fraction": 0.5319148936170213,
+      "negative_fraction": 0.3404255319148936,
+      "zero_fraction": 0.1276595744680851,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11047,6 +11097,7 @@
       "positive_fraction": 0.15,
       "negative_fraction": 0.0,
       "zero_fraction": 0.85,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11073,6 +11124,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11097,6 +11149,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11118,6 +11171,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     }
@@ -11231,6 +11285,7 @@
       "positive_fraction": 0.07608695652173914,
       "negative_fraction": 0.40217391304347827,
       "zero_fraction": 0.5217391304347826,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11307,6 +11362,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.6491228070175439,
       "zero_fraction": 0.3508771929824561,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11352,6 +11408,7 @@
       "positive_fraction": 0.2692307692307692,
       "negative_fraction": 0.0,
       "zero_fraction": 0.7307692307692307,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11380,6 +11437,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11404,6 +11462,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     },
@@ -11425,6 +11484,7 @@
       "positive_fraction": 0.0,
       "negative_fraction": 0.0,
       "zero_fraction": 1.0,
+      "zero_tolerance": 1e-12,
       "unit": "papers",
       "definition": "log(m_Bstudy / m_Bblock)"
     }

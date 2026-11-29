@@ -626,7 +626,7 @@ def main() -> int:
         failures.append("fixed ABstudy per-study log values missing")
 
     derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
-    check("derived log schema", derived["schema_version"], 3)
+    check("derived log schema", derived["schema_version"], 4)
     check("derived canonical method", derived["canonical_method"], "primary_2d_pca_1000")
     check("derived canonical draws", derived["canonical_draws"], 1000, 0)
     primary_log = derived["methods"]["primary_2d_pca_1000"]["sets"]
@@ -668,6 +668,10 @@ def main() -> int:
     check("full paired donor median", full_dp["median"], 0.0, 1e-12)
     check("primary paired donor mean", primary_dp["mean"], 0.052243115578528024, 1e-12)
     check("full paired donor mean", full_dp["mean"], float(np.mean(full_dp_values)), 1e-12)
+    check("primary paired donor zero tolerance", primary_dp["zero_tolerance"], 1e-12, 0)
+    check("full paired donor zero tolerance", full_dp["zero_tolerance"], 1e-12, 0)
+    check("primary paired donor signs", (primary_dp["positive_n"], primary_dp["negative_n"], primary_dp["zero_n"]), (28, 16, 30))
+    check("full paired donor signs", (full_dp["positive_n"], full_dp["negative_n"], full_dp["zero_n"]), (7, 37, 48))
     check("batch diagnostics methods", set(derived["batch_diagnostics"]), set(derived["methods"]))
     for key, want in {
         "ABSTUDY_LOG_ALL": "0.1687",
@@ -679,6 +683,12 @@ def main() -> int:
         "PRIMARY_DONOR_POOL_PAIRED_MEAN": "0.0522",
         "FULL_DONOR_POOL_PAIRED_MEDIAN": "0.0000",
         "FULL_DONOR_POOL_PAIRED_MEAN": "0.0082",
+        "PRIMARY_DONOR_POOL_PAIRED_POSITIVE_N": "28",
+        "PRIMARY_DONOR_POOL_PAIRED_NEGATIVE_N": "16",
+        "PRIMARY_DONOR_POOL_PAIRED_ZERO_N": "30",
+        "FULL_DONOR_POOL_PAIRED_POSITIVE_N": "7",
+        "FULL_DONOR_POOL_PAIRED_NEGATIVE_N": "37",
+        "FULL_DONOR_POOL_PAIRED_ZERO_N": "48",
         "ABSTUDY_LOG_TWO_LEVEL": "0.1710",
         "ABBLOCK_LOG_TWO_LEVEL": "0.0819",
     }.items():

@@ -12,7 +12,7 @@ authors:
     orcid: "https://orcid.org/0000-0001-8400-7469"
   - family-names: Kiyoki
     given-names: Yasushi
-version: 1.13.0
+version: 1.13.1
 date-released: "2026-11-29"
 license: MIT
 url: "https://github.com/praswibowoo/repeated-panel-audit-code"

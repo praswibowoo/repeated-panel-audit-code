@@ -1,6 +1,6 @@
 # Code map
 
-Release: `v1.13.0-2026-11-29`. Run scripts from the repository root.
+Release: `v1.13.1-2026-11-29`. Run scripts from the repository root.
 
 ## Current primary analyses
 

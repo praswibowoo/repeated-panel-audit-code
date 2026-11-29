@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-RELEASE = "v1.13.0-2026-11-29"
+RELEASE = "v1.13.1-2026-11-29"
 CANONICAL_METHOD = "primary_2d_pca_1000"
 CANONICAL_DRAWS = 1000
 
@@ -41,7 +41,7 @@ CODE_DOCS = [
     "data/README.md",
     "results/unit_revision_fixed/README.md",
     "RELEASE_UPLOAD.md",
-    "docs/audit/REVISION_2026-11-29_V1.13_AUDIT.md",
+    "docs/audit/REVISION_2026-11-29_V1.13.1_AUDIT.md",
 ]
 
 REQUIRED_CANONICAL = [
@@ -56,6 +56,11 @@ REQUIRED_CANONICAL = [
     "median zero in both corpora",
     "Panel G: sensitivity batch diagnostics",
     "canonical 1,000-draw full-curated",
+    "28 positive versus 16 negative",
+    "B169 (+0.953)",
+    "blinded human primary coder",
+    "ten 10-draw batch",
+    "All-paper",
     "Spearman $\\rho=0.33$",
     "Spearman correlation 0.70",
     "Spearman $\\rho=0.38$",
@@ -81,6 +86,9 @@ STALE_PATTERNS = [
     r"direction reversed",
     r"full-curated direction reversal",
     r"0\.69 in the full-curated",
+    r"31 / 19 / 24",
+    r"31 positive versus 19 negative",
+    r"means 0\.052 primary and 0\.008 full-curated",
 ]
 
 CODE_STALE_PATTERNS = [
@@ -117,7 +125,7 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.13.0"),
+        ("CITATION.cff", "version: 1.13.1"),
         ("README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
         ("results/unit_revision_fixed/README.md", RELEASE),
@@ -164,10 +172,16 @@ def check_canonical_outputs() -> None:
         fail("log summary canonical metadata mismatch")
     if log.get("full_curated_canonical_method") != "full_curated_2d_pca_1000" or log.get("full_curated_canonical_draws") != CANONICAL_DRAWS:
         fail("full-curated log summary canonical metadata mismatch")
-    if abs(log["primary_donor_pool_contrast"]["all_bstudy_eligible"]["median"]) > 1e-12:
-        fail("primary exact paired donor contrast median is not zero")
-    if abs(log["full_curated_donor_pool_contrast"]["all_bstudy_eligible"]["median"]) > 1e-12:
-        fail("full-curated exact paired donor contrast median is not zero")
+    primary_dp = log["primary_donor_pool_contrast"]["all_bstudy_eligible"]
+    full_dp = log["full_curated_donor_pool_contrast"]["all_bstudy_eligible"]
+    if abs(primary_dp["median"]) > 1e-12 or abs(full_dp["median"]) > 1e-12:
+        fail("exact paired donor contrast median is not zero")
+    if primary_dp.get("zero_tolerance") != 1e-12 or full_dp.get("zero_tolerance") != 1e-12:
+        fail("paired donor zero tolerance is not explicit")
+    if (primary_dp["positive_n"], primary_dp["negative_n"], primary_dp["zero_n"]) != (28, 16, 30):
+        fail("primary paired donor tolerance counts mismatch")
+    if (full_dp["positive_n"], full_dp["negative_n"], full_dp["zero_n"]) != (7, 37, 48):
+        fail("full-curated paired donor tolerance counts mismatch")
     if set(log.get("batch_diagnostics", {})) != set(log["methods"]):
         fail("batch diagnostics do not cover every method")
 

@@ -2,7 +2,7 @@
 
 **Manuscript:** *Row-count versus whole-paper controls for repeated binary coverage blocks*
 
-**Release:** `v1.13.0-2026-11-29`.
+**Release:** `v1.13.1-2026-11-29`.
 
 This file maps manuscript items to current code and deposited outputs. Legacy files are identified explicitly and are not current primary evidence.
 
