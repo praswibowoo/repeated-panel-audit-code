@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from statistics import median
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXED = ROOT / "results" / "unit_revision_fixed"
 SOURCES = [
@@ -22,6 +24,34 @@ def fmt(x):
     return "" if x is None else x
 
 
+def log_columns(data: dict, papers: list[str], control: str, prefix: str) -> dict:
+    """Summarize log(R_A/R_B) on an explicitly shared focal paper set."""
+    if not papers:
+        return {
+            f"{prefix}_n": 0,
+            f"{prefix}_median": None,
+            f"{prefix}_min": None,
+            f"{prefix}_max": None,
+            f"{prefix}_iqr_lo": None,
+            f"{prefix}_iqr_hi": None,
+            f"{prefix}_positive_count": 0,
+            f"{prefix}_positive_fraction": None,
+        }
+    ratio_a = np.asarray([data["per_paper"]["A"][p] for p in papers], dtype=float)
+    ratio_b = np.asarray([data["per_paper"][control][p] for p in papers], dtype=float)
+    values = np.log(ratio_a / ratio_b)
+    return {
+        f"{prefix}_n": int(len(values)),
+        f"{prefix}_median": float(np.median(values)),
+        f"{prefix}_min": float(np.min(values)),
+        f"{prefix}_max": float(np.max(values)),
+        f"{prefix}_iqr_lo": float(np.quantile(values, 0.25)),
+        f"{prefix}_iqr_hi": float(np.quantile(values, 0.75)),
+        f"{prefix}_positive_count": int(np.sum(values > 0)),
+        f"{prefix}_positive_fraction": float(np.mean(values > 0)),
+    }
+
+
 def main() -> int:
     rows = []
     donor_rows = []
@@ -33,6 +63,12 @@ def main() -> int:
             ab = stratum["contrasts"]["ABstudy"]
             abb = stratum["contrasts"]["ABblock"]
             pool = data["donor_pool_size_distributions"][label]
+            bstudy_papers = [
+                p for p in data["per_paper"]["Bstudy"] if p in stratum["papers"]
+            ]
+            shared_papers = [
+                p for p in bstudy_papers if p in data["per_paper"]["Bblock"]
+            ]
             row = {
                 "method": method,
                 "corpus": data["design"]["corpus"],
@@ -59,6 +95,8 @@ def main() -> int:
                 "ABblock_ci_hi": fmt(abb["ci_hi"]),
                 "ABblock_positive_fraction": fmt(abb["frac_positive"]),
             }
+            row.update(log_columns(data, bstudy_papers, "Bstudy", "ABstudy_log"))
+            row.update(log_columns(data, shared_papers, "Bblock", "ABblock_log"))
             for design in ("Bstudy", "Bblock"):
                 summary = pool[design]
                 for key in ("min", "q1", "median", "q3", "max", "count_le_2", "count_le_5"):

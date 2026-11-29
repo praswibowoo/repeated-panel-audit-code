@@ -2,13 +2,13 @@
 
 Code, data, and result archive for:
 
-> **Row-count versus whole-study controls for repeated single-configuration blocks in binary coverage audits**
+> **Row-count versus whole-paper controls for repeated binary coverage blocks**
 >
 > Wibowo, P., Veesommai Sillberg, C., & Kiyoki, Y. (2026).
 >
 > *Environmental and Ecological Statistics*.
 
-Release: `v1.10.0-2026-11-28`. The default `main` branch is historical; use the release tag or `revision/q1-scope` for the current manuscript analysis.
+Working release: `v1.11.0-2026-11-29` (tag/push pending author approval). The default `main` branch is historical; use `revision/q1-scope` for the current manuscript analysis.
 
 ## Current corpus and estimator
 
@@ -16,6 +16,7 @@ Release: `v1.10.0-2026-11-28`. The default `main` branch is historical; use the 
 - **Active parameters:** 42 populated columns. All-zero `SAR` and `Al (µg/L)` columns are dropped by the loaders; `rho` is recomputed over active columns.
 - **Sensitivity corpus:** `data/coverage_matrix.csv` remains the full curated 117-paper / 716-row matrix.
 - **Estimator:** `R_s = block_drift_s / median(control_drifts_s)`.
+- **Co-primary reporting:** the log control ratio `L_s = log(R_s^A / R_s^Bstudy)` is co-primary; the raw difference `R_s^A - R_s^Bstudy` is secondary. The Bblock log contrast uses the shared Bstudy/Bblock focal set.
 - **Controls:** A and C remain Monte Carlo; Bstudy and Bblock enumerate every eligible donor. Bstudy is nested within Bblock.
 - **Scope:** primary focal claims use single-configuration studies only. Multi-configuration studies are background. Design H is removed from current code and outputs.
 
@@ -46,6 +47,7 @@ python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
 python3 code/control_balance_fixed.py
+python3 code/summarize_log_contrasts.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
 python3 code/export_strata.py
@@ -76,6 +78,8 @@ checks are not part of this standalone repository.
 | `results/unit_revision_fixed/pcoa_contrast.json` | Fixed-set two-dimensional Jaccard PCoA |
 | `results/unit_revision_fixed/control_balance.json` | Bstudy/Bblock balance and missing-donor studies |
 | `results/unit_revision_fixed/sensitivity_full_curated.json` | Full 117-paper curated sensitivity using the current estimator |
+| `results/unit_revision_fixed/log_contrast_summary.json` | Derived per-paper log control ratios, conditional and two-level bootstrap ranges, donor-count strata, and 100-versus-500 comparison |
+| `results/unit_revision_fixed/log_contrast_summary.csv` | Flat export of the derived log-contrast summaries |
 | `results/unit_revision_fixed/manuscript_values.json` | Rounded values rendered from current outputs |
 | `results/unit_revision_fixed/strata_sensitivity.csv` | Flat block-size sensitivity export |
 | `results/unit_revision_fixed/donor_pool_by_focal.csv` | Per-focal exhaustive donor-pool sizes |
@@ -85,11 +89,12 @@ checks are not part of this standalone repository.
 
 ## Interpretation
 
-- Canonical contrasts are differences of per-study ratio-of-medians estimates. Conditional study-bootstrap ranges are preserved.
-- A−Bstudy is the primary whole-study control contrast on eligible single-configuration studies; every eligible whole-study donor is enumerated.
-- The 2–5, 6–10, and ≥11 row strata are exploratory descriptive summaries; their cut points were not prespecified.
-- A−Bblock is the secondary configuration-donor contrast; every exact-size donor configuration is enumerated, including configurations embedded in multi-configuration studies.
-- Two-level bootstrap resamples studies and A/B/C control drifts, then recomputes median control drift and the ratio. Exhaustive Bstudy/Bblock medians stay fixed within study resamples.
+- The co-primary log control ratio is `L_s = log(R_s^A / R_s^Bstudy)`. `code/summarize_log_contrasts.py` derives it from stored per-paper ratios without rerunning any analysis; conditional 10,000-paper bootstrap ranges use seed 42.
+- Raw `A−Bstudy` differences remain available as secondary estimates. Existing raw result JSONs and rendered raw keys are preserved.
+- Bstudy is the primary whole-paper control on donor-eligible single-configuration studies; every eligible whole-paper donor is enumerated.
+- The Bblock log contrast is `log(R_s^A / R_s^Bblock)` on the shared Bstudy/Bblock focal set. A−Bblock remains the secondary configuration-donor contrast; every exact-size donor configuration is enumerated, including configurations embedded in multi-configuration studies.
+- The 2–5, 6–10, and ≥11 row strata and exact 12/18-row splits are descriptive. The exploratory cut points were not prespecified. Primary donor-count categories (1–2, 3–5, 6+) are reported within each row stratum.
+- The primary two-level log bootstrap (5,000 replicates, seed 42) resamples papers and stored A control drifts, then recomputes `R_s^A`; exhaustive Bstudy/Bblock medians stay fixed within paper resamples.
 - A−C is a protocol contrast that changes fit weighting, control geometry, reference ordination, and normalization.
 - Per-study ratios are descriptive, not calibrated outlier scores.
 
@@ -103,4 +108,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-28_Q1_AUDIT.md` for the completed revision audit.
+The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_Q1_IMPLEMENTATION_AUDIT.md` for the completed implementation audit. The 2026-11-28 audit remains historical provenance.

@@ -2,7 +2,7 @@
 
 This folder holds matrices, audit frames, event tables, and sensitivity summaries used by the manuscript. The canonical SI map is `SI_SOURCE_INDEX.md` in the manuscript repository.
 
-The deposited legacy `baseline_*` and `collapsed_*` event tables remain archived. After the approved 2026-11-27 corrections, current-matrix event rebuilds are under `results/rebuild/`, and the fixed-evaluation outputs under `results/unit_revision_fixed/` are authoritative for the revised manuscript. Stored `rho` values in all coverage matrices are row means over the 42 populated parameter columns, not the 44 nominal columns.
+The deposited legacy `baseline_*` and `collapsed_*` event tables remain archived. After the approved 2026-11-27 corrections, current-matrix event rebuilds are under `results/rebuild/`, and the fixed-evaluation outputs under `results/unit_revision_fixed/` are authoritative for the revised manuscript. Stored `rho` values in all coverage matrices are row means over the 42 populated parameter columns, not the 44 nominal columns. Rows are source-defined reporting units, not independent samples; zero may reflect non-reporting or non-applicability.
 
 ## Primary data and audit frames
 
@@ -75,8 +75,10 @@ These files are under `results/unit_revision_fixed/` in this package:
 | `rms_sensitivity.json` | Current fixed-set PCA sensitivity using RMS event drift. |
 | `control_balance.json` | Current Bstudy/Bblock balance, donor composition, and missing-donor studies. |
 | `sensitivity_full_curated.json` | Current estimator applied to the full 117-paper curated sensitivity corpus. |
+| `log_contrast_summary.json` | Derived co-primary log control ratios, conditional/two-level bootstrap ranges, donor-count strata, full shared set, and 100-versus-500 log comparison. |
+| `log_contrast_summary.csv` | Flat export of the derived log-contrast summaries. |
 | `manuscript_values.json` | Rounded values used by checks. |
-| `strata_sensitivity.csv` | Flat block-size results across 2-D, 3-D, PCoA, RMS, and full-curated sensitivity. |
+| `strata_sensitivity.csv` | Flat block-size results across 2-D, 3-D, PCoA, RMS, and full-curated sensitivity, including log median/min/max/IQR/positive columns. |
 | `donor_pool_by_focal.csv` | Per-focal Bstudy/Bblock donor counts and nesting. |
 | `convergence_100_vs_500.json` | 100-versus-500 draw convergence audit. |
 | `sensitivity_no_B208.json`, `sensitivity_no_unsure_substitutes.json` | Legacy full-curated exclusion outputs; provenance only. |

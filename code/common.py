@@ -130,7 +130,7 @@ def row_weights(X: np.ndarray, paper: np.ndarray) -> np.ndarray:
 
 
 def drift(ref: np.ndarray, red: np.ndarray) -> np.ndarray:
-    """Per-row Procrustes displacement after best rotation and scale."""
+    """Per-row Procrustes displacement after rotation/reflection and scale."""
     a, b, _ = procrustes(ref, red)
     return np.linalg.norm(b - a, axis=1)
 

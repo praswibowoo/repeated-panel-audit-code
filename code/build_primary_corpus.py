@@ -51,6 +51,20 @@ def coder_concordance(rows: list[dict[str, str]]) -> dict[str, object]:
     expected = float((matrix.sum(axis=1) * matrix.sum(axis=0)).sum() / matrix.sum() ** 2)
     kappa = (observed - expected) / (1.0 - expected)
     decidable_pairs = [(a, b) for a, b in paired if a in DECIDABLE and b in DECIDABLE]
+    decidable_categories = ["same", "different"]
+    decidable_matrix = np.array([
+        [sum(a == x and b == y for a, b in decidable_pairs) for y in decidable_categories]
+        for x in decidable_categories
+    ], dtype=int)
+    decidable_observed = float(np.trace(decidable_matrix) / decidable_matrix.sum())
+    decidable_expected = float(
+        (decidable_matrix.sum(axis=1) * decidable_matrix.sum(axis=0)).sum()
+        / decidable_matrix.sum() ** 2
+    )
+    decidable_kappa = (
+        float((decidable_observed - decidable_expected) / (1.0 - decidable_expected))
+        if decidable_expected < 1.0 else 0.0
+    )
     return {
         "n_pairs": len(paired),
         "raw_agreement": observed,
@@ -62,6 +76,11 @@ def coder_concordance(rows: list[dict[str, str]]) -> dict[str, object]:
         },
         "n_both_decidable": len(decidable_pairs),
         "agreement_both_decidable": float(sum(a == b for a, b in decidable_pairs) / len(decidable_pairs)),
+        "cohen_kappa_both_decidable": decidable_kappa,
+        "decidable_note": (
+            "The coordinator labeled all 41 decidable pairs same; coder A labeled seven different. "
+            "Raw agreement is therefore 82.9% but decidable Cohen's kappa is 0."
+        ),
         "note": "Coordinator was not blinded; this is concordance, not independent inter-rater reliability.",
     }
 
@@ -215,7 +234,7 @@ def main() -> int:
 
     summary = {
         "policy": {
-            "primary": "eligibility-qualified single-configuration focal scope; multi-configuration papers retained as background",
+            "primary": "audited proof-of-concept single-configuration focal scope; multi-configuration papers retained as background",
             "full_curated": "sensitivity corpus",
             "exclude_unresolved_pairs": True,
             "exclude_decidable_coder_disagreements": True,

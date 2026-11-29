@@ -1,6 +1,6 @@
 # Duplicate-pair audit — frame, protocol, and AI-assisted source review
 
-**Status:** independent AI-assisted blinded source review complete; human source-text adjudication pending.
+**Status:** independent AI-assisted blinded source review complete; primary/coordinator review completed for 56 priority pairs. No completed independent human second-coder file is available.
 
 **Frame:** `data/duplicate_pair_audit_frame.csv`
 
@@ -48,12 +48,12 @@ Results across 83 unique unordered pairs:
 
 Comparison with the matrix after blinding was removed:
 
-| Matrix class | Review same | Review different | Review undecidable |
+| Matrix class after approved corrections | Review same | Review different | Review undecidable |
 |---|---:|---:|---:|
-| Identical (n=38) | 37 | 0 | 1 |
-| Distinct (n=45) | 16 | 27 | 2 |
+| Identical (n=55) | 53 | 1 | 1 |
+| Distinct (n=28) | 0 | 26 | 2 |
 
-Thus no matrix-identical pair was judged different by the AI-assisted review, but 16 matrix-distinct pairs were judged to share the same examined-parameter suite. Eight of those 16 conflict with prior P1 human-verified cell corrections already incorporated in the P2 matrix. They are therefore AI-flagged potential false-distinct pairs, not confirmed matrix errors. The subsequent 2026-11-27 coordinator review adjudicated all 56 priority pairs; the 27 nonprimary pairs remain without approved coordinator adjudication.
+The approved 2026-11-27 corrections resolved all eight prior false-distinct conflicts. One matrix-identical pair, `B222_702_700`, was judged different by the AI-assisted review; the paper is excluded from the primary corpus. The coordinator reviewed all 56 priority pairs; the 27 nonprimary pairs remain without approved coordinator adjudication.
 
 ## Prepared human-adjudication package
 

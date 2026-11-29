@@ -30,7 +30,7 @@ The exact list is in `data/primary_corpus_exclusions.csv`; machine-readable coun
 
 ## Coder concordance
 
-The blinded primary coder and unblinded coordinator agreed on 37/56 priority pairs (66.1%; Cohen's κ = 0.17). Among 41 pairs where both gave a decidable same/different label, agreement was 82.9%; all seven disagreements were primary = different and coordinator = same. Only the primary coder was blinded, so these are concordance statistics, not independent inter-rater reliability. No completed human second-coder file is available.
+The blinded primary coder and unblinded coordinator agreed on 37/56 priority pairs (66.1%; Cohen's κ = 0.17). Among 41 pairs where both gave a decidable same/different label, agreement was 82.9% but Cohen's κ = 0: the coordinator labeled all 41 `same`, whereas coder A labeled seven `different`. Only the primary coder was blinded, so these are concordance statistics, not independent inter-rater reliability. No completed human second-coder file is available.
 
 Papers with decidable disagreements are excluded from the primary corpus.
 
@@ -40,9 +40,9 @@ The 42 approved corrections changed the full-curated configuration count from 15
 
 ## Scenario construct
 
-An eligible scenario is a source-defined, separately labeled sampling or reporting unit in the source paper. Analyst-derived aggregates, re-slicings, pooled summaries, and management groupings do not qualify as separate scenarios. B028, B057, B186, B221, and B222 are excluded from the primary corpus for scenario-identity ambiguity.
+An eligible scenario is a source-defined, separately labeled sampling or reporting unit in the source paper. Rows are reporting units, not independent samples. Analyst-derived aggregates, re-slicings, pooled summaries, and management groupings do not qualify as separate scenarios; source-labeled summary rows are retained. B028, B057, B186, B221, and B222 are excluded from the primary corpus for scenario-identity ambiguity.
 
-B084 Cu is retained as 0 for the water-scenario rows: the source reports Cu in waterlogged-soil Table 2, not in the water table used for the B084 scenarios. The apparent cell-audit mismatch is annotated as scenario-inapplicable.
+B084 Cu is retained as 0 for the water-scenario rows: the source reports Cu in waterlogged-soil Table 2, not in the water table used for the B084 scenarios. The apparent cell-audit mismatch is annotated as scenario-inapplicable. Thus zero records no examined-parameter evidence for that row and may reflect non-reporting or non-applicability, not demonstrated ecological absence.
 
 See `docs/scenario_coding_rules.md` for the rule and three source-verified repeated-row examples.
 

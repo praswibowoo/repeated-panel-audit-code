@@ -1,13 +1,14 @@
 # Code map
 
-Working release: `v1.10.0-2026-11-28`; final tag pending. Run scripts from the repository root.
+Working release: `v1.11.0-2026-11-29`; final tag pending. Run scripts from the repository root.
 
 ## Current primary analyses
 
-The default corpus is the eligibility-qualified primary matrix: 87 papers,
-555 rows, 93 within-study configurations, 81 single-configuration papers, and
+The default corpus is the audited proof-of-concept primary matrix: 87 papers,
+555 reporting rows, 93 within-study configurations, 81 single-configuration papers, and
 42 populated parameters. Multi-configuration papers remain background only.
-All current fixed audits use `R_s = block_drift_s / median(control_drifts_s)`.
+All current fixed audits use `R_s^k = delta_block,s^k / median(delta_control,s^k)`;
+the co-primary reporting contrast is `L_s^ABstudy = log(R_s^A/R_s^Bstudy)`.
 A and C are Monte Carlo controls; Bstudy and Bblock are exhaustive. Design H is
 removed from current code and outputs.
 
@@ -20,7 +21,8 @@ removed from current code and outputs.
 | `rms_fixed_sensitivity.py` | Primary fixed-set PCA with RMS event drift | `results/unit_revision_fixed/rms_sensitivity.json` |
 | `control_balance_fixed.py` | Primary Bstudy/Bblock balance, donor composition, and missing-donor summary | `results/unit_revision_fixed/control_balance.json` |
 | `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock | `results/unit_revision_fixed/pcoa_contrast.json` |
-| `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock sampled and explicitly labeled | `results/post_audit/simulation_fixed.json` |
+| `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock uses 30 donor draws with replacement and is explicitly labeled | `results/post_audit/simulation_fixed.json` |
+| `summarize_log_contrasts.py` | Derive co-primary log control ratios, conditional/two-level ranges, donor-count strata, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
 | `render_fixed_values.py` | Render rounded values from current deposited JSONs | `results/unit_revision_fixed/manuscript_values.json` |
 | `make_fig_paired_contrast.py` | Primary paired-contrast figure | `figures/fig_paired_contrast.pdf` |
 | `make_fig_prisma.py` | Corpus provenance through the primary set | `figures/figS1_prisma_flow.pdf` |
@@ -49,6 +51,7 @@ python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
 python3 code/control_balance_fixed.py
+python3 code/summarize_log_contrasts.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
 python3 code/export_strata.py

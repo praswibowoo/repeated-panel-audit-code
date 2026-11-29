@@ -46,6 +46,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "convergence500": ("unit_revision_fixed", "500-draw convergence run", "~50 min"),
     "strataexport": ("export_strata", "flat stratum and donor-pool exports", "~2 s"),
     "convergencecompare": ("compare_convergence", "100-versus-500 draw comparison", "~2 s"),
+    "logsummary": ("summarize_log_contrasts", "derive log control-ratio summaries", "~5 s"),
     "dupaudit": ("duplicate_pair_audit", "verify frozen duplicate-pair audit frame", "~2 s"),
     "adjudicationprep": ("prepare_duplicate_adjudication", "prepare blind human-adjudication workbooks", "~3 s"),
     "types": ("build_matrix_types", "matrix-type map for the coverage rows", "~2 s"),
@@ -88,7 +89,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "verify": ("verify_package", "package self-check", "~10 s"),
 }
 
-ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence500", "strataexport", "convergencecompare", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
+ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence500", "strataexport", "convergencecompare", "logsummary", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
          "multiconfig", "iidnull", "perturb", "pertclust", "pertdir", "coherence", "threed",
          "tail", "balance", "flagged", "tailperm", "tailglobal", "q95corpus", "leverage", "q95cal", "holdout",
          "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "verify"]

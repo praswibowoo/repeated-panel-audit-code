@@ -2,7 +2,7 @@
 """Regenerate the PRISMA-style corpus provenance figure.
 
 The figure is illustrative, not a systematic-review flow. It mirrors SI Table S1
-and ends with the eligibility-qualified primary corpus.
+and ends with the audited proof-of-concept primary corpus.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def main() -> None:
         "Reports sought for retrieval\nn = 148: 134 include + 14 unsure",
         "Qualified corpus\nn = 135 qualified; 119 PDFs retrieved\n+3 substitutes → 122 analyzed",
         "Full curated corpus\n117 papers · 716 scenario rows",
-        "Eligibility-qualified primary corpus\n87 paper blocks · 555 rows · 93 configurations",
+        "Audited proof-of-concept corpus\n87 paper blocks · 555 rows · 93 configurations",
     ]
     for i, (y, text) in enumerate(zip(ys, main_text)):
         final = i == len(ys) - 1

@@ -253,6 +253,8 @@ def main() -> int:
         "pcoa_contrast.json",
         "rms_sensitivity.json",
         "manuscript_values.json",
+        "log_contrast_summary.json",
+        "log_contrast_summary.csv",
         "sensitivity_full_curated.json",
         "convergence_500.json",
         "convergence_100_vs_500.json",
@@ -588,6 +590,36 @@ def main() -> int:
         check("fixed ABstudy log per-study identity", max(log_errors), 0.0, 1e-12)
     else:
         failures.append("fixed ABstudy per-study log values missing")
+
+    derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
+    check("derived log schema", derived["schema_version"], 1)
+    primary_log = derived["methods"]["primary_2d_pca"]["sets"]
+    check("derived primary log median", primary_log["all_bstudy_eligible"]["ABstudy"]["log_median"], 0.12885920916080368, 1e-12)
+    check("derived primary log low", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_lo"], 0.03970282861141392, 1e-12)
+    check("derived primary log high", primary_log["all_bstudy_eligible"]["ABstudy"]["log_bootstrap_hi"], 0.3766095075371616, 1e-12)
+    check("derived Bblock log median", primary_log["all_bstudy_eligible"]["ABblock"]["log_median"], 0.08774811302573211, 1e-12)
+    check("derived 6-10 log median", primary_log["rows_6_10"]["ABstudy"]["log_median"], 0.7520625842267323, 1e-12)
+    check("derived 12-row log median", primary_log["rows_12_exact"]["ABstudy"]["log_median"], 1.1509166294949296, 1e-12)
+    check("derived 18-row B002 log", derived["methods"]["primary_2d_pca"]["per_paper_log"]["ABstudy"]["B002"], 2.0515235682128257, 1e-12)
+    check("derived 18-row B128 log", derived["methods"]["primary_2d_pca"]["per_paper_log"]["ABstudy"]["B128"], -0.920858292575619, 1e-12)
+    check("derived 6-10 500 log median", derived["primary_100_vs_500"]["sets"]["rows_6_10"]["ABstudy"]["log_median_500"], 0.7625364784938925, 1e-12)
+    check("derived two-level Bstudy log median", derived["primary_two_level_log"]["ABstudy"]["log_median"], 0.17346275528472638, 1e-12)
+    check("derived two-level Bblock log median", derived["primary_two_level_log"]["ABblock"]["log_median"], 0.07868011969215886, 1e-12)
+    check("derived conditional positive unit", primary_log["all_bstudy_eligible"]["ABstudy"]["positive_unit"], "papers")
+    check("derived two-level positive unit", derived["primary_two_level_log"]["ABstudy"]["positive_unit"], "bootstrap_replicates")
+    full_log = derived["methods"]["full_curated_2d_pca"]["sets"]["all_bstudy_eligible"]
+    check("derived full shared Bstudy log", full_log["ABstudy"]["log_median"], 0.20651932511593485, 1e-12)
+    check("derived full shared Bblock log", full_log["ABblock"]["log_median"], 0.2274411575348497, 1e-12)
+    for key, want in {
+        "ABSTUDY_LOG_ALL": "0.1289",
+        "ABBLOCK_LOG_ALL": "0.0877",
+        "ABSTUDY_LOG_BLOCK_6_10": "0.7521",
+        "FULL_SHARED_ABSTUDY_LOG": "0.2065",
+        "FULL_SHARED_ABBLOCK_LOG": "0.2274",
+        "ABSTUDY_LOG_TWO_LEVEL": "0.1735",
+        "ABBLOCK_LOG_TWO_LEVEL": "0.0787",
+    }.items():
+        check(f"rendered {key}", rendered.get(key), want)
 
     for name, filename in (
         ("pcoa", "pcoa_contrast.json"),

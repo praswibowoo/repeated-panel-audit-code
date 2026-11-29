@@ -1,8 +1,8 @@
 # Data provenance — manuscript map
 
-**Manuscript:** *Row-count versus whole-study controls for repeated single-configuration blocks in binary coverage audits*
+**Manuscript:** *Row-count versus whole-paper controls for repeated binary coverage blocks*
 
-**Release:** `v1.10.0-2026-11-28`.
+**Release:** `v1.11.0-2026-11-29`.
 
 This file maps manuscript items to current code and deposited outputs. Legacy files are identified explicitly and are not current primary evidence.
 
@@ -10,10 +10,10 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 
 | Item | Content | Primary scripts / files |
 |---|---|---|
-| Table 1 | Eligibility-qualified primary corpus and full-curated sensitivity corpus | `code/build_primary_corpus.py`, `data/coverage_matrix_primary.csv`, `data/primary_corpus_summary.json`, `data/coverage_matrix.csv` |
-| Table 2 | Block-size-conditional A−Bstudy contrast; secondary A−Bblock and A−C contrasts; sensitivity medians | `code/unit_revision_fixed.py`, `results/unit_revision_fixed/common_contrast.json`, `results/unit_revision_fixed/strata_sensitivity.csv` |
+| Table 1 | Audited proof-of-concept primary corpus and full-curated sensitivity corpus | `code/build_primary_corpus.py`, `data/coverage_matrix_primary.csv`, `data/primary_corpus_summary.json`, `data/coverage_matrix.csv` |
+| Table 2 | Co-primary log control ratio `log(R_A/R_Bstudy)` and secondary raw A−Bstudy difference by focal-row stratum | `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/log_contrast_summary.csv`, `code/unit_revision_fixed.py`, `results/unit_revision_fixed/common_contrast.json`, `results/unit_revision_fixed/strata_sensitivity.csv` |
 | Table 3 | Three-factor framework: fit weighting × deletion unit × donor-sampling distribution | Current Table 2 and SI Tables S2–S5 |
-| Fig. 1 | A versus exhaustive Bstudy on 74 eligible papers; continuous block-size view and donor-count encoding | `code/make_fig_paired_contrast.py`, `results/unit_revision_fixed/common_contrast.json` |
+| Fig. 1 | A versus exhaustive Bstudy on 74 eligible papers; co-primary log control ratio by focal-row count, exact 12-row median, and one-donor 18-row annotations | `code/make_fig_paired_contrast.py`, `results/unit_revision_fixed/common_contrast.json` |
 
 ## Supplementary information
 
@@ -21,11 +21,11 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 |---|---|---|
 | Figure S1 | Provenance through the 87-paper primary corpus | `code/make_fig_prisma.py`, `data/primary_corpus_summary.json` |
 | Table S1 | Eligibility, exclusions, verification, and coder concordance | `code/build_primary_corpus.py`, `data/corpus_manifest_audit.csv`, `data/primary_corpus_exclusions.csv`, `data/primary_corpus_summary.json` |
-| Table S2 | Fixed designs, ratio-of-medians contrasts, donor availability, pool sizes, and two-level sensitivity | `code/unit_revision_fixed.py`, `results/unit_revision_fixed/common_contrast.json` |
+| Table S2 | Fixed designs, co-primary log and secondary raw contrasts, donor availability, pool sizes, and two-level sensitivity | `code/unit_revision_fixed.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/common_contrast.json`, `results/unit_revision_fixed/log_contrast_summary.json` |
 | Table S3 | Bstudy/Bblock balance and donor composition | `code/control_balance_fixed.py`, `results/unit_revision_fixed/control_balance.json` |
 | Table S4 | Fixed-set synthetic benchmarks | `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json` |
-| Table S5 | Fixed 3-D PCA, PCoA, and RMS sensitivities | `code/fixed3d_sensitivity.py`, `code/pcoa_fixed.py`, `code/rms_fixed_sensitivity.py` |
-| Table S6 | Full-curated corpus sensitivity and 100-versus-500 draw convergence | `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_100_vs_500.json` |
+| Table S5 | Fixed 3-D PCA, PCoA, and RMS sensitivities, including primary log contrasts | `code/fixed3d_sensitivity.py`, `code/pcoa_fixed.py`, `code/rms_fixed_sensitivity.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
+| Table S6 | Full-curated corpus sensitivity, shared-set donor-pool comparison, and draw convergence | `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_100_vs_500.json`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
 | Table S7 | Parameter dictionary and scenario-coding rules | `data/parameter_dictionary.csv`, `docs/scenario_coding_rules.md`, `docs/primary_corpus.md` |
 
 ## Current corpus and estimator facts
@@ -33,14 +33,16 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 - Primary corpus: 87 papers, 555 rows, 93 configurations; 81 single-configuration focal papers and six background multi-configuration papers.
 - Full-curated sensitivity corpus: 117 papers, 716 rows, 145 configurations.
 - Both loaders drop all-zero `SAR` and `Al (µg/L)` columns, retain 42 active parameters, and recompute `rho` over active columns.
-- Estimator: `R_s = block_drift_s / median(control_drifts_s)`.
+- Estimator: `R_s^k = delta_block,s^k / median(delta_control,s^k)`; the co-primary control-only contrast is `L_s^ABstudy = log(R_s^A/R_s^Bstudy)`.
 - A and C use 100 Monte Carlo draws. Bstudy and Bblock enumerate complete donor pools.
 - On the shared 74-paper primary set, every Bstudy donor pool is nested within Bblock.
-- Two-level bootstrap resamples papers and A/C control drifts; exhaustive Bstudy/Bblock medians remain fixed within paper resamples.
+- The primary two-level log bootstrap resamples papers and stored A control drifts; exhaustive Bstudy/Bblock medians remain fixed within paper resamples.
 - Primary focal claims use single-configuration papers only. Multi-configuration papers are background. Design H is removed.
-- Overall A−Bstudy is primary; 2–5/6–10/≥11 row strata are exploratory because cut points were not prespecified.
+- The log control ratio `log(R_A/R_Bstudy)` is co-primary; raw A−Bstudy difference is secondary. The Bblock log contrast uses the shared Bstudy/Bblock focal set.
+- The 2–5/6–10/≥11 row strata and exact 12/18-row splits are descriptive; exploratory cut points were not prespecified. Donor-count categories (1–2, 3–5, 6+) are nested within row strata.
 - Primary exclusions: unresolved duplicate pairs, decidable primary/coordinator disagreements, ambiguous scenario identity, unsure papers, retained substitutes, and B149.
-- Blinded-primary/unblinded-coordinator concordance is 37/56 (66.1%; κ = 0.17). No completed human second-coder file is available.
+- Blinded-primary/unblinded-coordinator concordance is 37/56 (66.1%; κ = 0.17). Among 41 decidable pairs, agreement is 34/41 but κ = 0 because the coordinator labeled all 41 `same`. No completed human second-coder file is available.
+- Rows are source-defined reporting units, not independent samples. Matrix identity uses the selected 42-column dictionary; zero may reflect non-reporting or non-applicability.
 
 ## Current numerical source of truth
 
@@ -48,7 +50,9 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 - `results/unit_revision_fixed/fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: fixed sensitivities.
 - `results/unit_revision_fixed/sensitivity_full_curated.json`: full-curated sensitivity.
 - `results/unit_revision_fixed/convergence_500.json` and `convergence_100_vs_500.json`: draw-convergence check.
-- `results/unit_revision_fixed/strata_sensitivity.csv` and `donor_pool_by_focal.csv`: flat audit exports.
+- `code/summarize_log_contrasts.py`: derived reporting layer only; reads stored ratios and A control drifts without rerunning ordinations or simulations.
+- `results/unit_revision_fixed/log_contrast_summary.json` and `log_contrast_summary.csv`: per-paper log control ratios, conditional/two-level bootstrap ranges, row and donor-count strata, full shared set, and 100-versus-500 log comparisons.
+- `results/unit_revision_fixed/strata_sensitivity.csv` and `donor_pool_by_focal.csv`: flat audit exports, including per-paper-derived log median/min/max/IQR/positive columns.
 - `results/unit_revision_fixed/manuscript_values.json`: rounded renderings only.
 
 ## Legacy provenance

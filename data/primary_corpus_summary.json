@@ -1,6 +1,6 @@
 {
   "policy": {
-    "primary": "eligibility-qualified single-configuration focal scope; multi-configuration papers retained as background",
+    "primary": "audited proof-of-concept single-configuration focal scope; multi-configuration papers retained as background",
     "full_curated": "sensitivity corpus",
     "exclude_unresolved_pairs": true,
     "exclude_decidable_coder_disagreements": true,
@@ -107,6 +107,8 @@
     },
     "n_both_decidable": 41,
     "agreement_both_decidable": 0.8292682926829268,
+    "cohen_kappa_both_decidable": 0.0,
+    "decidable_note": "The coordinator labeled all 41 decidable pairs same; coder A labeled seven different. Raw agreement is therefore 82.9% but decidable Cohen's kappa is 0.",
     "note": "Coordinator was not blinded; this is concordance, not independent inter-rater reliability."
   }
 }

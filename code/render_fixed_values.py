@@ -10,6 +10,7 @@ FIXED = ROOT / "results" / "unit_revision_fixed" / "common_contrast.json"
 PCOA = ROOT / "results" / "unit_revision_fixed" / "pcoa_contrast.json"
 RMS = ROOT / "results" / "unit_revision_fixed" / "rms_sensitivity.json"
 FIXED3D = ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast.json"
+LOG_SUMMARY = ROOT / "results" / "unit_revision_fixed" / "log_contrast_summary.json"
 SIM = ROOT / "results" / "post_audit" / "simulation_fixed.json"
 
 
@@ -35,8 +36,39 @@ def rep_parts(x: dict, prefix: str) -> dict[str, str]:
     }
 
 
+def log_parts(x: dict, prefix: str) -> dict[str, str]:
+    """Render four-decimal log values; LO/HI are percentile bootstrap ranges."""
+    positive_pct = (
+        "NA" if x.get("positive_fraction") is None
+        else f"{100 * x['positive_fraction']:.1f}"
+    )
+    if x.get("log_median") is None:
+        return {
+            prefix: "NA",
+            prefix + "_LO": "NA",
+            prefix + "_HI": "NA",
+            prefix + "_IQR_LO": "NA",
+            prefix + "_IQR_HI": "NA",
+            prefix + "_N": str(x["n"]),
+            prefix + "_POSITIVE_N": str(x["positive_n"]),
+            prefix + "_POS_PCT": "NA",
+        }
+    return {
+        prefix: f"{x['log_median']:.4f}",
+        prefix + "_LO": f"{x['log_bootstrap_lo']:.4f}",
+        prefix + "_HI": f"{x['log_bootstrap_hi']:.4f}",
+        prefix + "_IQR_LO": f"{x['log_iqr_lo']:.4f}",
+        prefix + "_IQR_HI": f"{x['log_iqr_hi']:.4f}",
+        prefix + "_N": str(x["n"]),
+        prefix + "_POSITIVE_N": str(x["positive_n"]),
+        prefix + "_POS_PCT": positive_pct,
+    }
+
+
 def main() -> None:
     d = json.loads(FIXED.read_text())
+    log_summary = json.loads(LOG_SUMMARY.read_text())
+    log_methods = log_summary["methods"]
     vals: dict[str, str] = {}
     vals["PRIMARY_PAPERS"] = str(d["design"]["studies"])
     vals["PRIMARY_ROWS"] = str(d["design"]["rows"])
@@ -52,8 +84,14 @@ def main() -> None:
     vals.update(parts(d["designs"]["C"], "C_ALL"))
     vals.update(parts(d["contrasts"]["ABblock"], "AB_ALL"))
     vals.update(parts(d["contrasts"]["ABstudy"], "ABSTUDY_ALL"))
-    if "sensitivities" in d and "ABstudy_log" in d["sensitivities"]:
-        vals.update(parts(d["sensitivities"]["ABstudy_log"], "ABSTUDY_LOG"))
+    primary_all = log_methods["primary_2d_pca"]["sets"]["all_bstudy_eligible"]
+    vals.update(log_parts(primary_all["ABstudy"], "ABSTUDY_LOG_ALL"))
+    vals.update(log_parts(primary_all["ABstudy"], "ABSTUDY_LOG"))
+    # Keep the historical three-key rendering at its original precision.
+    vals["ABSTUDY_LOG"] = f"{primary_all['ABstudy']['log_median']:.2f}"
+    vals["ABSTUDY_LOG_LO"] = f"{primary_all['ABstudy']['log_bootstrap_lo']:.2f}"
+    vals["ABSTUDY_LOG_HI"] = f"{primary_all['ABstudy']['log_bootstrap_hi']:.2f}"
+    vals.update(log_parts(primary_all["ABblock"], "ABBLOCK_LOG_ALL"))
     vals.update(parts(d["contrasts"]["AC"], "AC_ALL"))
     vals["AB_ALL_POS"] = f"{100*d['contrasts']['ABblock']['frac_positive']:.0f}"
     vals["AC_POS"] = f"{100*d['contrasts']['AC']['frac_positive']:.0f}"
@@ -88,8 +126,10 @@ def main() -> None:
         vals.update(parts(d["availability"]["all_has_exact_donor"]["designs"]["A"], "A_HAS_DONOR"))
         vals.update(parts(d["availability"]["single_has_exact_donor"]["designs"]["A"], "A_SINGLE_HAS_DONOR"))
 
-    for label, stratum_key in (
-        ("2_5", "2-5"), ("6_10", "6-10"), ("11_PLUS", ">=11")
+    for label, stratum_key, log_set in (
+        ("2_5", "2-5", "rows_2_5"),
+        ("6_10", "6-10", "rows_6_10"),
+        ("11_PLUS", ">=11", "rows_11_plus"),
     ):
         stratum = d["block_size_strata"][stratum_key]
         x = stratum["contrasts"]["ABstudy"]
@@ -100,6 +140,19 @@ def main() -> None:
         block = stratum["contrasts"]["ABblock"]
         vals.update(parts(block, f"ABBLOCK_BLOCK_{label}"))
         vals[f"ABBLOCK_BLOCK_{label}_N"] = str(block["n"])
+        log_set_values = log_methods["primary_2d_pca"]["sets"][log_set]
+        vals.update(log_parts(log_set_values["ABstudy"], f"ABSTUDY_LOG_BLOCK_{label}"))
+        vals.update(log_parts(log_set_values["ABblock"], f"ABBLOCK_LOG_BLOCK_{label}"))
+
+    for label, log_set in (("12_EXACT", "rows_12_exact"), ("18_EXACT", "rows_18_exact")):
+        log_set_values = log_methods["primary_2d_pca"]["sets"][log_set]
+        for contrast, contrast_prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
+            prefix = f"{contrast_prefix}_LOG_BLOCK_{label}"
+            vals.update(log_parts(log_set_values[contrast], prefix))
+            vals[prefix + "_PAPERS"] = ", ".join(log_set_values[contrast]["papers"])
+            for paper, value in log_methods["primary_2d_pca"]["per_paper_log"][contrast].items():
+                if paper in log_set_values[contrast]["papers"]:
+                    vals[f"{prefix}_{paper}"] = f"{value:.4f}"
 
     if PCOA.exists():
         p = json.loads(PCOA.read_text())
@@ -114,6 +167,9 @@ def main() -> None:
         vals.update(parts(p["subgroups"]["single"]["contrasts"]["AC"], "PCOA_AC_SINGLE"))
         vals.update(parts(p["subgroups"]["multi"]["contrasts"]["ABblock"], "PCOA_AB_MULTI"))
         vals.update(parts(p["subgroups"]["multi"]["contrasts"]["AC"], "PCOA_AC_MULTI"))
+        pcoa_all = log_methods["primary_jaccard_pcoa"]["sets"]["all_bstudy_eligible"]
+        vals.update(log_parts(pcoa_all["ABstudy"], "PCOA_ABSTUDY_LOG"))
+        vals.update(log_parts(pcoa_all["ABblock"], "PCOA_ABBLOCK_LOG"))
 
     if RMS.exists():
         r = json.loads(RMS.read_text())
@@ -126,6 +182,9 @@ def main() -> None:
         vals.update(parts(r["contrasts"]["AC"], "RMS_AC"))
         vals.update(parts(r["subgroups"]["single"]["contrasts"]["ABblock"], "RMS_AB_SINGLE"))
         vals.update(parts(r["subgroups"]["multi"]["contrasts"]["ABblock"], "RMS_AB_MULTI"))
+        rms_all = log_methods["primary_rms"]["sets"]["all_bstudy_eligible"]
+        vals.update(log_parts(rms_all["ABstudy"], "RMS_ABSTUDY_LOG"))
+        vals.update(log_parts(rms_all["ABblock"], "RMS_ABBLOCK_LOG"))
 
     if SIM.exists():
         sim = json.loads(SIM.read_text())
@@ -146,6 +205,53 @@ def main() -> None:
         vals.update(parts(f3["contrasts"]["ABstudy"], "F3_ABSTUDY"))
         vals.update(parts(f3["contrasts"]["ABblock"], "F3_ABBLOCK"))
         vals.update(parts(f3["subgroups"]["single"]["contrasts"]["ABstudy"], "F3_ABSTUDY_SINGLE"))
+        f3_all = log_methods["primary_3d_pca"]["sets"]["all_bstudy_eligible"]
+        vals.update(log_parts(f3_all["ABstudy"], "F3_ABSTUDY_LOG"))
+        vals.update(log_parts(f3_all["ABblock"], "F3_ABBLOCK_LOG"))
+
+    full_shared = log_methods["full_curated_2d_pca"]["sets"]["all_bstudy_eligible"]
+    vals.update(log_parts(full_shared["ABstudy"], "FULL_SHARED_ABSTUDY_LOG"))
+    vals.update(log_parts(full_shared["ABblock"], "FULL_SHARED_ABBLOCK_LOG"))
+    vals["FULL_SHARED_N"] = str(full_shared["ABstudy"]["n"])
+
+    for contrast, prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
+        vals.update(log_parts(log_summary["primary_two_level_log"][contrast], f"{prefix}_LOG_TWO_LEVEL"))
+        vals[f"{prefix}_LOG_TWO_LEVEL_POSITIVE_BOOT_N"] = vals[f"{prefix}_LOG_TWO_LEVEL_POSITIVE_N"]
+        vals[f"{prefix}_LOG_TWO_LEVEL_POS_BOOT_PCT"] = vals[f"{prefix}_LOG_TWO_LEVEL_POS_PCT"]
+        vals[f"{prefix}_LOG_TWO_LEVEL_IQR_UNIT"] = "bootstrap_replicates"
+        vals[f"{prefix}_LOG_TWO_LEVEL_BOOT_N"] = str(
+            log_summary["bootstrap"]["two_level"]["n_boot"]
+        )
+
+    convergence_sets = log_summary["primary_100_vs_500"]["sets"]
+    for log_set, label in (
+        ("all_bstudy_eligible", "ALL"),
+        ("rows_2_5", "BLOCK_2_5"),
+        ("rows_6_10", "BLOCK_6_10"),
+        ("rows_11_plus", "BLOCK_11_PLUS"),
+        ("rows_12_exact", "BLOCK_12_EXACT"),
+        ("rows_18_exact", "BLOCK_18_EXACT"),
+    ):
+        for contrast, contrast_prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
+            comparison = convergence_sets[log_set][contrast]
+            prefix = f"{contrast_prefix}_LOG_{label}"
+            vals[prefix + "_500"] = (
+                "NA" if comparison["log_median_500"] is None
+                else f"{comparison['log_median_500']:.4f}"
+            )
+            vals[prefix + "_DELTA_500_MINUS_100"] = (
+                "NA" if comparison["delta_log_median_500_minus_100"] is None
+                else f"{comparison['delta_log_median_500_minus_100']:.4f}"
+            )
+            vals[prefix + "_POS_PCT_500"] = (
+                "NA" if comparison["positive_fraction_500"] is None
+                else f"{100 * comparison['positive_fraction_500']:.1f}"
+            )
+
+    # Preserve historical percentage keys and add explicit unit aliases.
+    for key in list(vals):
+        if key.endswith("_POS"):
+            vals[key + "_PCT"] = vals[key]
 
     out = ROOT / "results" / "unit_revision_fixed" / "manuscript_values.json"
     out.write_text(json.dumps(vals, indent=2) + "\n")

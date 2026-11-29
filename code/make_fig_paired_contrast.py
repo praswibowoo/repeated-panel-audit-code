@@ -9,7 +9,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
-from matplotlib.lines import Line2D
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +21,7 @@ def main() -> None:
     eligible = sorted(d["per_paper"]["Bstudy"])
     A = np.array([d["per_paper"]["A"][p] for p in eligible])
     B = np.array([d["per_paper"]["Bstudy"][p] for p in eligible])
-    D = np.array([d["per_paper"]["ABstudy"][p] for p in eligible])
+    L = np.log(A / B)
     rows = np.array([d["meta"][p]["n_rows"] for p in eligible], float)
     donors = np.array([d["meta"][p]["whole_study_donors"] for p in eligible], float)
 
@@ -59,32 +58,61 @@ def main() -> None:
 
     ax = axes[1]
     strata = [
-        ("2–5", (rows >= 2) & (rows <= 5), "#55a868"),
-        ("6–10", (rows >= 6) & (rows <= 10), "#c44e52"),
-        ("≥11", rows >= 11, "#8172b3"),
+        ("2–5", (rows >= 2) & (rows <= 5), "#55a868", False),
+        ("6–10", (rows >= 6) & (rows <= 10), "#c44e52", False),
+        ("≥11 (exploratory)", rows >= 11, "#8172b3", True),
     ]
     rng = np.random.default_rng(20261128)
-    for label, mask, color in strata:
+    for label, mask, color, secondary in strata:
         x = rows[mask] + rng.uniform(-0.12, 0.12, mask.sum())
-        ax.scatter(x, D[mask], s=14, color=color, alpha=0.55,
-                   edgecolor="none", label=label, zorder=3)
-        med = float(np.median(D[mask]))
+        if secondary:
+            ax.scatter(x, L[mask], s=14, facecolors="none", edgecolors=color,
+                       linewidths=0.7, alpha=0.65, label=label, zorder=3)
+        else:
+            ax.scatter(x, L[mask], s=14, color=color, alpha=0.55,
+                       edgecolor="none", label=label, zorder=3)
+        med = float(np.median(L[mask]))
         ax.hlines(med, rows[mask].min() - 0.25, rows[mask].max() + 0.25,
-                  color=color, lw=2.0, zorder=4)
+                  color=color, lw=1.4 if secondary else 2.0,
+                  linestyle="--" if secondary else "-",
+                  alpha=0.65 if secondary else 1.0, zorder=4)
+
+    mask12 = rows == 12
+    ax.scatter(rows[mask12], L[mask12], marker="D", s=18, facecolors="white",
+               edgecolors="0.25", linewidths=0.7, label="12-row (exact)", zorder=5)
+    med12 = float(np.median(L[mask12]))
+    ax.hlines(med12, 11.65, 12.35, color="0.25", lw=1.4, linestyle=":", zorder=4)
+
     ax.axhline(0.0, ls="--", lw=0.8, color="0.35")
-    ax.set_yscale("symlog", linthresh=0.5, linscale=1.0)
     ax.set_xlabel("Focal rows per paper $n_s$")
-    ax.set_ylabel("Paired difference $D_s^{\\mathrm{ABstudy}}$")
-    ax.set_title("(b) Continuous block-size view")
+    ax.set_ylabel("$\\log(R_s^{\\mathrm{A}}/R_s^{\\mathrm{Bstudy}})$")
+    ax.set_title("(b) Log control ratio by block size")
     ax.set_xticks(sorted(set(rows.astype(int))))
-    ax.legend(title="Rows", frameon=False, loc="upper left", ncol=3)
-    low, high = float(D.min()), float(D.max())
+    ax.legend(title="Rows", frameon=False, loc="upper left", ncol=2)
+    low, high = float(L.min()), float(L.max())
     pad = 0.08 * (high - low if high > low else 1.0)
     ax.set_ylim(low - pad, high + pad)
 
+    for paper, xytext, ha in (
+        ("B002", (16.4, 1.62), "right"),
+        ("B128", (16.4, -0.55), "right"),
+    ):
+        i = eligible.index(paper)
+        donor_count = int(d["meta"][paper]["whole_study_donors"])
+        ax.annotate(
+            f"{paper}\n18 rows, {donor_count} donor\n$L$ = {L[i]:.3f}",
+            xy=(rows[i], L[i]), xytext=xytext, ha=ha, va="center", fontsize=7,
+            arrowprops={"arrowstyle": "-", "color": "0.35", "lw": 0.7},
+            zorder=6,
+        )
+
     fig.savefig(OUT, bbox_inches="tight", metadata={
-        "Title": "Fixed-evaluation whole-paper donor contrast",
-        "Subject": f"Primary corpus; {len(eligible)} eligible single-configuration papers; ratio of medians",
+        "Title": "Fixed-evaluation whole-paper log control ratio",
+        "Subject": (
+            f"Primary corpus; {len(eligible)} eligible single-configuration papers; "
+            "log control ratio co-primary and raw ratio difference secondary"
+        ),
+        "Keywords": "log control ratio, co-primary, Bstudy, block size",
     })
     print("wrote", OUT)
 

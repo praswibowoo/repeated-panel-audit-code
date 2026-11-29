@@ -2,11 +2,11 @@
 
 ## Eligible scenario
 
-A scenario is a **source-defined, separately labeled sampling or reporting unit in the source paper**. Eligible labels include a named station, site, season, month, tidal cycle, depth, compartment, or experimental treatment when the source treats it as a distinct unit.
+A scenario is a **source-defined, separately labeled sampling or reporting unit in the source paper**. Eligible labels include a named station, site, season, month, tidal cycle, depth, compartment, or experimental treatment when the source treats it as a distinct unit. Rows are reporting units, not independent samples; source-labeled summary rows are retained.
 
 A scenario is not eligible when it is only an analyst-derived aggregation, re-slicing, pooled summary, or management grouping of the same underlying dataset without an independent source label.
 
-Two eligible scenarios may have identical examined-parameter suites. They remain separate scenario rows and may form a repeated within-paper coverage configuration.
+Two eligible rows may be matrix-identical on the selected 42-column dictionary. They remain separate reporting rows and may form a repeated within-paper coverage configuration.
 
 ## Primary-corpus ambiguity rule
 
@@ -25,5 +25,5 @@ Papers with unresolved scenario identity are excluded from the eligibility-quali
 - Record the source label verbatim where possible.
 - Do not create scenario rows from pooled averages, derived indices, or management recommendations.
 - If the source does not delimit a distinct scenario, code the row as ambiguous and exclude the paper from the primary corpus.
-- Keep examined-absent records as `1`; keep not-reported records as `0`.
+- Keep examined-absent records as `1`; use `0` when no examined-parameter evidence is recorded for that row. Zero may reflect non-reporting or non-applicability, not demonstrated absence.
 - Apply the duplicate-pair coding rule separately: `same` means identical examined-parameter suites; `different` means at least one parameter differs; `undecidable` means the source cannot support a decision.
