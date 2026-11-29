@@ -8,7 +8,7 @@ Code, data, and result archive for:
 >
 > *Environmental and Ecological Statistics*.
 
-Release: `v1.13.2-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
+Release: `v1.14.0-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
 
 ## Current corpus and estimator
 
@@ -44,15 +44,19 @@ python3 code/build_primary_corpus.py
 python3 code/audit_correction_impact.py
 python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
 python3 code/unit_revision_fixed.py --draws 1000 --matrix data/coverage_matrix.csv --out results/unit_revision_fixed/sensitivity_full_curated_1000.json
-python3 code/fixed3d_sensitivity.py
-python3 code/pcoa_fixed.py --draws 100
-python3 code/rms_fixed_sensitivity.py
+python3 code/unit_revision_fixed.py --draws 1000 --dims 3 --out results/unit_revision_fixed/fixed3d_contrast_1000.json
+python3 code/pcoa_fixed.py --draws 1000 --out results/unit_revision_fixed/pcoa_contrast_1000.json
+python3 code/unit_revision_fixed.py --draws 1000 --drift-summary rms --out results/unit_revision_fixed/rms_sensitivity_1000.json
 python3 code/control_balance_fixed.py
 python3 code/simulation_fixed.py --replicates 100
+python3 code/simulation_mixed.py --replicates 100 --draws 30
+python3 code/simulation_mixed.py --replicates 100 --draws 100 --out results/post_audit/simulation_mixed_100draw.json
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
+python3 code/summarize_rankings.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
+python3 code/make_fig_mixed_simulation.py
 python3 code/export_strata.py
 python3 code/check_release_consistency.py
 python3 code/verify_package.py
@@ -78,9 +82,10 @@ optionally audit a sibling manuscript tree.
 | `data/coverage_matrix_primary.csv` | Eligibility-qualified primary corpus |
 | `data/primary_corpus_summary.json` | Counts, exclusion reasons, and coder concordance |
 | `results/unit_revision_fixed/common_contrast.json` | 100-draw convergence baseline; retained for provenance and 100-vs-500/1,000 comparisons |
-| `results/unit_revision_fixed/fixed3d_contrast.json` | Fixed-set 3-D PCA sensitivity |
-| `results/unit_revision_fixed/rms_sensitivity.json` | Fixed-set RMS event-drift sensitivity |
-| `results/unit_revision_fixed/pcoa_contrast.json` | Fixed-set two-dimensional Jaccard PCoA |
+| `results/unit_revision_fixed/fixed3d_contrast_1000.json` | Canonical 1,000-draw fixed-set 3-D PCA sensitivity |
+| `results/unit_revision_fixed/rms_sensitivity_1000.json` | Canonical 1,000-draw fixed-set RMS sensitivity |
+| `results/unit_revision_fixed/pcoa_contrast_1000.json` | Canonical 1,000-draw fixed-set Jaccard PCoA |
+| `results/unit_revision_fixed/fixed3d_contrast.json`, `rms_sensitivity.json`, `pcoa_contrast.json` | 100-draw convergence baselines |
 | `results/unit_revision_fixed/control_balance.json` | Bstudy/Bblock balance and missing-donor studies |
 | `results/unit_revision_fixed/sensitivity_full_curated_1000.json` | Canonical 1,000-draw full-curated 117-paper sensitivity |
 | `results/unit_revision_fixed/sensitivity_full_curated.json` | 100-draw full-curated convergence baseline |
@@ -93,20 +98,28 @@ optionally audit a sibling manuscript tree.
 | `results/unit_revision_fixed/strata_sensitivity.csv` | Flat block-size sensitivity export |
 | `results/unit_revision_fixed/donor_pool_by_focal.csv` | Per-focal exhaustive donor-pool sizes |
 | `results/unit_revision_fixed/convergence_100_vs_500.json` | Draw-convergence audit |
-| `results/post_audit/simulation_fixed.json` | Fixed-set synthetic benchmarks, per-corpus paired log outputs, and explicitly labeled Bblock sampling |
+| `results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary synthetic benchmark with per-corpus paired log outputs |
+| `results/post_audit/simulation_mixed.json` | Mixed-block-size coherent, independent-row, and multi-configuration mechanism benchmark |
+| `results/post_audit/simulation_mixed_100draw.json` | 100-draw Monte Carlo stability check for the mixed-block-size benchmark |
+| `results/unit_revision_fixed/ranking_summary.json` | A–Bstudy rank correlation and top-k overlap |
+| `results/unit_revision_fixed/ranking_by_paper.csv` | Per-paper A/Bstudy ratios and rank changes |
 | `figures/fig_paired_contrast.pdf` | Primary paired-contrast figure |
+| `figures/fig_mixed_simulation.pdf` | Mixed-block-size mechanism figure |
 
 ## Interpretation
 
+- The primary estimand is control-benchmark sensitivity for a given block size, not focal-paper influence.
 - The primary log control ratio is `L_s = log(R_s^A / R_s^Bstudy)`. `code/summarize_log_contrasts.py` derives it from stored per-paper ratios without rerunning any analysis; conditional 10,000-paper bootstrap ranges use seed 42.
 - Raw `A−Bstudy` differences remain available as secondary estimates.
-- Primary and full-curated 2-D PCA use canonical 1,000-draw runs. The 100- and 500-draw primary runs and the 100-draw full-curated run are convergence baselines; 3-D, PCoA, and RMS remain 100-draw sensitivities with batch diagnostics.
-- The exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` uses zero tolerance `1e-12`. Its median is zero in both corpora, but nonzero signs shift from 28 positive/16 negative in the primary corpus to 7/37 in the full-curated corpus. Non-identical-pool medians are 0.0166 (primary, n=50) and −0.0205 (full-curated, n=64). The full-curated mean is outlier-sensitive; ordering of separate A-control medians is not a median within-paper donor-pool reversal.
+- Primary, full-curated, 3-D PCA, Jaccard PCoA, and RMS use canonical 1,000-draw runs. The 100- and 500-draw primary runs and the 100-draw full-curated/metric files are convergence baselines.
+- The exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` uses zero tolerance `1e-12`. Its median is zero in both corpora, but nonzero signs shift from 28 positive/16 negative in the primary corpus to 7/37 in the full-curated corpus. Non-identical-pool medians are 0.0166 (primary, n=50) and −0.0205 (full-curated, n=64). The full-curated mean is outlier-sensitive; ordering of separate A-control medians is not an all-paper median donor-pool reversal; the non-identical-pool subset changes sign.
 - Bstudy is the primary whole-paper control on donor-eligible single-configuration studies; every eligible whole-paper donor is enumerated.
 - The Bblock log contrast is `log(R_s^A / R_s^Bblock)` on the shared Bstudy/Bblock focal set. A−Bblock remains the secondary configuration-donor contrast; every exact-size donor configuration is enumerated, including configurations embedded in multi-configuration studies.
 - The 2–5, 6–10, and ≥11 row strata and exact 12/18-row splits are descriptive. The exploratory cut points were not prespecified. Primary donor-count categories (1–2, 3–5, 6+) are reported within each row stratum.
 - The primary two-level log bootstrap (5,000 replicates, seed 42) resamples papers and stored A control drifts from the 1,000-draw run, then recomputes `R_s^A`; exhaustive Bstudy/Bblock medians stay fixed within paper resamples.
-- Synthetic benchmark output now includes per-corpus paired log A−Bblock summaries.
+- Under these scenario constructions, mixed-block-size simulations show block-size-dependent A–Bstudy divergence for coherent repetition; independent rows remain near zero under their larger evaluation geometry, and multi-configuration A–Bblock contrasts remain informative.
+- A–Bstudy ranking diagnostics show Spearman 0.825, top-5 overlap 1/5, and top-10 overlap 5/10.
+- Fixed \(n_s=8\) synthetic output remains as a secondary benchmark with per-corpus paired log A−Bblock summaries.
 - A−C is a protocol contrast that changes fit weighting, control geometry, reference ordination, and normalization.
 - Per-study ratios are descriptive, not calibrated outlier scores.
 
@@ -120,4 +133,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b and expanded S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.13.2_AUDIT.md` for the completed reporting-enhancement audit. The v1.13.1, v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.
+The final manuscript has three main tables, two main figures, Figure S1, and SI Tables S1–S7 including S2b and expanded S4/S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.14_AUDIT.md` for the completed Q1 positioning and mechanism audit. The v1.13.2, v1.13.1, v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.

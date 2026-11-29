@@ -9,9 +9,12 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXED_CANONICAL = ROOT / "results" / "unit_revision_fixed" / "convergence_1000.json"
 FIXED_FALLBACK = ROOT / "results" / "unit_revision_fixed" / "common_contrast.json"
 FIXED = FIXED_CANONICAL if FIXED_CANONICAL.exists() else FIXED_FALLBACK
-PCOA = ROOT / "results" / "unit_revision_fixed" / "pcoa_contrast.json"
-RMS = ROOT / "results" / "unit_revision_fixed" / "rms_sensitivity.json"
-FIXED3D = ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast.json"
+PCOA_1000 = ROOT / "results" / "unit_revision_fixed" / "pcoa_contrast_1000.json"
+PCOA = PCOA_1000 if PCOA_1000.exists() else ROOT / "results" / "unit_revision_fixed" / "pcoa_contrast.json"
+RMS_1000 = ROOT / "results" / "unit_revision_fixed" / "rms_sensitivity_1000.json"
+RMS = RMS_1000 if RMS_1000.exists() else ROOT / "results" / "unit_revision_fixed" / "rms_sensitivity.json"
+FIXED3D_1000 = ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast_1000.json"
+FIXED3D = FIXED3D_1000 if FIXED3D_1000.exists() else ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast.json"
 LOG_SUMMARY = ROOT / "results" / "unit_revision_fixed" / "log_contrast_summary.json"
 SIM = ROOT / "results" / "post_audit" / "simulation_fixed.json"
 
@@ -170,7 +173,7 @@ def main() -> None:
         vals.update(parts(p["subgroups"]["single"]["contrasts"]["AC"], "PCOA_AC_SINGLE"))
         vals.update(parts(p["subgroups"]["multi"]["contrasts"]["ABblock"], "PCOA_AB_MULTI"))
         vals.update(parts(p["subgroups"]["multi"]["contrasts"]["AC"], "PCOA_AC_MULTI"))
-        pcoa_all = log_methods["primary_jaccard_pcoa"]["sets"]["all_bstudy_eligible"]
+        pcoa_all = log_methods.get("primary_jaccard_pcoa_1000", log_methods["primary_jaccard_pcoa"])["sets"]["all_bstudy_eligible"]
         vals.update(log_parts(pcoa_all["ABstudy"], "PCOA_ABSTUDY_LOG"))
         vals.update(log_parts(pcoa_all["ABblock"], "PCOA_ABBLOCK_LOG"))
 
@@ -185,7 +188,7 @@ def main() -> None:
         vals.update(parts(r["contrasts"]["AC"], "RMS_AC"))
         vals.update(parts(r["subgroups"]["single"]["contrasts"]["ABblock"], "RMS_AB_SINGLE"))
         vals.update(parts(r["subgroups"]["multi"]["contrasts"]["ABblock"], "RMS_AB_MULTI"))
-        rms_all = log_methods["primary_rms"]["sets"]["all_bstudy_eligible"]
+        rms_all = log_methods.get("primary_rms_1000", log_methods["primary_rms"])["sets"]["all_bstudy_eligible"]
         vals.update(log_parts(rms_all["ABstudy"], "RMS_ABSTUDY_LOG"))
         vals.update(log_parts(rms_all["ABblock"], "RMS_ABBLOCK_LOG"))
 
@@ -208,7 +211,7 @@ def main() -> None:
         vals.update(parts(f3["contrasts"]["ABstudy"], "F3_ABSTUDY"))
         vals.update(parts(f3["contrasts"]["ABblock"], "F3_ABBLOCK"))
         vals.update(parts(f3["subgroups"]["single"]["contrasts"]["ABstudy"], "F3_ABSTUDY_SINGLE"))
-        f3_all = log_methods["primary_3d_pca"]["sets"]["all_bstudy_eligible"]
+        f3_all = log_methods.get("primary_3d_pca_1000", log_methods["primary_3d_pca"])["sets"]["all_bstudy_eligible"]
         vals.update(log_parts(f3_all["ABstudy"], "F3_ABSTUDY_LOG"))
         vals.update(log_parts(f3_all["ABblock"], "F3_ABBLOCK_LOG"))
 
@@ -307,6 +310,29 @@ def main() -> None:
                     "NA" if not values["n"]
                     else f"{100 * values['positive_n_extended'] / values['n']:.1f}"
                 )
+
+    mixed_path = ROOT / "results" / "post_audit" / "simulation_mixed.json"
+    if mixed_path.exists():
+        mixed = json.loads(mixed_path.read_text())
+        for scenario, prefix in (
+            ("coherent_single_configuration", "SIMMIX_COHERENT"),
+            ("independent_rows", "SIMMIX_INDEPENDENT"),
+            ("multi_configuration", "SIMMIX_MULTI"),
+        ):
+            by_size = mixed["scenarios"][scenario]["summary"]["by_block_size"]
+            for size, values in by_size.items():
+                vals[f"{prefix}_N{size}_MEDIAN"] = f"{values['paired_log_median_of_corpora']:.4f}"
+                vals[f"{prefix}_N{size}_LO"] = f"{values['paired_log_q025']:.4f}"
+                vals[f"{prefix}_N{size}_HI"] = f"{values['paired_log_q975']:.4f}"
+                vals[f"{prefix}_N{size}_POSITIVE_CORPORA"] = str(values["positive_corpora"])
+
+    ranking_path = ROOT / "results" / "unit_revision_fixed" / "ranking_summary.json"
+    if ranking_path.exists():
+        ranking = json.loads(ranking_path.read_text())["overall"]
+        vals["RANK_ABSTUDY_SPEARMAN"] = f"{ranking['spearman_A_Bstudy']:.4f}"
+        vals["RANK_ABSTUDY_TOP5_OVERLAP"] = str(ranking["top5_overlap"])
+        vals["RANK_ABSTUDY_TOP10_OVERLAP"] = str(ranking["top10_overlap"])
+        vals["RANK_ABSTUDY_TOP15_OVERLAP"] = str(ranking["top15_overlap"])
 
     # Preserve historical percentage keys and add explicit unit aliases.
     for key in list(vals):

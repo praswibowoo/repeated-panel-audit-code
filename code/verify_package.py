@@ -142,6 +142,8 @@ POST_FILES = [
     "pc2_density_check.json",
     "simulation_validation.json",
     "simulation_fixed.json",
+    "simulation_mixed.json",
+    "simulation_mixed_100draw.json",
     "simulation_iid_null.json",
     "multiconfig_sensitivity.json",
     "multiconfig_h1.json",
@@ -163,9 +165,14 @@ POST_FILES = [
 FIXED_FILES = [
     "common_contrast.json",
     "fixed3d_contrast.json",
+    "fixed3d_contrast_1000.json",
     "control_balance.json",
     "pcoa_contrast.json",
+    "pcoa_contrast_1000.json",
     "rms_sensitivity.json",
+    "rms_sensitivity_1000.json",
+    "ranking_summary.json",
+    "ranking_by_paper.csv",
     "manuscript_values.json",
     "log_contrast_summary.json",
     "log_contrast_summary.csv",
@@ -684,6 +691,7 @@ def main() -> int:
     check("positive-to-zero transitions", transitions["transitions"].get("positive_to_zero"), 12, 0)
     check("B169 primary donors", (derived["case_diagnostics"]["B169"]["primary"]["bstudy_donors"], derived["case_diagnostics"]["B169"]["primary"]["bblock_donors"]), (2, 3))
     check("B169 full donors", (derived["case_diagnostics"]["B169"]["full_curated"]["bstudy_donors"], derived["case_diagnostics"]["B169"]["full_curated"]["bblock_donors"]), (4, 5))
+    check("B002 paired zero", derived["case_diagnostics"]["B002"]["primary"]["paired_log_Bstudy_over_Bblock"], 0.0, 1e-12)
     check("batch diagnostics methods", set(derived["batch_diagnostics"]), set(derived["methods"]))
     for key, want in {
         "ABSTUDY_LOG_ALL": "0.1687",
@@ -705,6 +713,12 @@ def main() -> int:
         "PRIMARY_DONOR_POOL_NONIDENTICAL_POOL_MEDIAN": "0.0166",
         "FULL_DONOR_POOL_NONIDENTICAL_POOL_N": "64",
         "FULL_DONOR_POOL_NONIDENTICAL_POOL_MEDIAN": "-0.0205",
+        "RANK_ABSTUDY_SPEARMAN": "0.8254",
+        "RANK_ABSTUDY_TOP5_OVERLAP": "1",
+        "RANK_ABSTUDY_TOP10_OVERLAP": "5",
+        "SIMMIX_COHERENT_N16_MEDIAN": "0.9136",
+        "SIMMIX_INDEPENDENT_N16_MEDIAN": "0.0053",
+        "SIMMIX_MULTI_N16_MEDIAN": "0.9515",
         "ABSTUDY_LOG_TWO_LEVEL": "0.1710",
         "ABBLOCK_LOG_TWO_LEVEL": "0.0819",
     }.items():
@@ -778,6 +792,19 @@ def main() -> int:
     ):
         obj = json.load(open(os.path.join(fixed_dir, filename), encoding="utf-8"))
         verify_fixed_audit(name, obj, expected_primary)
+    for name, filename in (
+        ("fixed3d_1000", "fixed3d_contrast_1000.json"),
+        ("pcoa_1000", "pcoa_contrast_1000.json"),
+        ("rms_1000", "rms_sensitivity_1000.json"),
+    ):
+        obj = json.load(open(os.path.join(fixed_dir, filename), encoding="utf-8"))
+        verify_fixed_audit(name, obj, expected_primary)
+        check(f"{name} draws", obj["design"]["draws"], 1000, 0)
+    check("fixed3d_1000 dimensions", json.load(open(os.path.join(fixed_dir, "fixed3d_contrast_1000.json"), encoding="utf-8"))["design"]["dimensions"], 3, 0)
+    check("rms_1000 drift summary", json.load(open(os.path.join(fixed_dir, "rms_sensitivity_1000.json"), encoding="utf-8"))["design"]["drift_summary"], "rms")
+    check("pcoa_1000 dimensions", json.load(open(os.path.join(fixed_dir, "pcoa_contrast_1000.json"), encoding="utf-8"))["design"]["dimensions"], 2, 0)
+    check("pcoa_1000 drift summary", json.load(open(os.path.join(fixed_dir, "pcoa_contrast_1000.json"), encoding="utf-8"))["design"]["drift_summary"], "median")
+
     full = json.load(open(os.path.join(fixed_dir, "sensitivity_full_curated.json"), encoding="utf-8"))
     verify_fixed_audit("full_curated_100", full, expected_full)
     verify_fixed_audit("full_curated_1000", full1000, expected_full)
@@ -796,6 +823,32 @@ def main() -> int:
         check("fixed synthetic paired positive corpora", sim_fixed["H0_repeated"]["paired_log_A_Bblock_positive_corpora"], 100, 0)
         check("fixed synthetic mean paper-positive", sim_fixed["H0_repeated"]["paired_log_A_Bblock_mean_paper_positive_pct"], 98.05, 1e-9)
         check("fixed synthetic per-corpus H0", len(sim_fixed["per_corpus"]["H0_repeated"]), 100, 0)
+
+    sim_mixed = json.load(open(os.path.join(POST, "simulation_mixed.json"), encoding="utf-8"))
+    check("mixed simulation replicates", sim_mixed["design"]["replicates"], 100, 0)
+    check("mixed simulation block sizes", sim_mixed["design"]["block_sizes"], [2, 4, 6, 8, 12, 16])
+    check("mixed simulation estimator", sim_mixed["design"].get("estimator"), "ratio_of_medians")
+    for scenario in sim_mixed["design"]["scenarios"]:
+        check(f"mixed simulation {scenario} corpora", len(sim_mixed["scenarios"][scenario]["per_corpus"]), 100, 0)
+        check(f"mixed simulation {scenario} paper records", len(sim_mixed["scenarios"][scenario]["per_paper"]), 6000, 0)
+    mixed = sim_mixed["scenarios"]["coherent_single_configuration"]["summary"]["by_block_size"]
+    check("mixed coherent n=2 median", mixed["2"]["paired_log_median_of_corpora"], -0.446424, 1e-6)
+    check("mixed coherent n=16 median", mixed["16"]["paired_log_median_of_corpora"], 0.913620, 1e-6)
+    ind = sim_mixed["scenarios"]["independent_rows"]["summary"]["by_block_size"]
+    check("mixed independent n=16 median", ind["16"]["paired_log_median_of_corpora"], 0.005298, 1e-6)
+    sim_mixed_100 = json.load(open(os.path.join(POST, "simulation_mixed_100draw.json"), encoding="utf-8"))
+    check("mixed 100-draw stability draws", sim_mixed_100["design"]["draws"], 100, 0)
+    for scenario in sim_mixed["design"]["scenarios"]:
+        a = sim_mixed["scenarios"][scenario]["summary"]["by_block_size"]
+        b = sim_mixed_100["scenarios"][scenario]["summary"]["by_block_size"]
+        max_shift = max(abs(a[size]["paired_log_median_of_corpora"] - b[size]["paired_log_median_of_corpora"]) for size in a)
+        check(f"mixed 30-vs-100 stability {scenario}", max_shift < 0.025, True)
+
+    ranking = json.load(open(os.path.join(fixed_dir, "ranking_summary.json"), encoding="utf-8"))
+    check("ranking n", ranking["overall"]["n"], 74, 0)
+    check("ranking Spearman A-Bstudy", ranking["overall"]["spearman_A_Bstudy"], 0.8253980007404663, 1e-12)
+    check("ranking top5 overlap", ranking["overall"]["top5_overlap"], 1, 0)
+    check("ranking top10 overlap", ranking["overall"]["top10_overlap"], 5, 0)
 
     iid = json.load(open(os.path.join(POST, "simulation_iid_null.json"), encoding="utf-8"))
     check("IID row-count median", iid["row_count_ratio"]["median"], 1.0008, 1e-3)

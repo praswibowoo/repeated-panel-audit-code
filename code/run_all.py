@@ -38,10 +38,14 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "fixed": ("unit_revision_fixed", "primary fixed-evaluation ratio-of-medians audit", "~10 min"),
     "fixedfull": ("unit_revision_fixed", "full-curated 117-paper sensitivity audit", "~12 min"),
     "fixed3d": ("fixed3d_sensitivity", "fixed-evaluation 3-D PCA sensitivity", "~10 min"),
+    "fixed3d1000": ("unit_revision_fixed", "1,000-draw fixed-evaluation 3-D PCA sensitivity", "~100 min"),
     "rmsfixed": ("rms_fixed_sensitivity", "fixed-evaluation RMS drift sensitivity", "~8 min"),
+    "rms1000": ("unit_revision_fixed", "1,000-draw fixed-evaluation RMS sensitivity", "~80 min"),
     "balancefixed": ("control_balance_fixed", "fixed-control balance and donor availability", "~2 s"),
     "pcoafixed": ("pcoa_fixed", "fixed-evaluation Jaccard PCoA sensitivity", "~35 min"),
+    "pcoa1000": ("pcoa_fixed", "1,000-draw fixed-evaluation Jaccard PCoA sensitivity", "~6 h"),
     "figfixed": ("make_fig_paired_contrast", "fixed-evaluation primary figure", "~2 s"),
+    "figmixed": ("make_fig_mixed_simulation", "mixed-block-size simulation figure", "~2 s"),
     "figprisma": ("make_fig_prisma", "corpus provenance figure", "~2 s"),
     "convergence1000": ("unit_revision_fixed", "1,000-draw canonical primary run", "~100 min"),
     "fullcurated1000": ("unit_revision_fixed", "1,000-draw canonical full-curated run", "~120 min"),
@@ -63,6 +67,9 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "allpaper": ("all_paper_audit", "all-paper 730/122 audit", "~2 min"),
     "simulation": ("simulation_validation", "legacy own-row synthetic validation", "~6 min"),
     "simfixed": ("simulation_fixed", "fixed-set clustered and independent-row benchmarks", "~25 min"),
+    "simmixed": ("simulation_mixed", "mixed-block-size mechanism benchmarks", "~90 min"),
+    "simmixed100": ("simulation_mixed", "100-draw mixed-block-size stability check", "~4 h"),
+    "rankings": ("summarize_rankings", "A-versus-Bstudy ranking diagnostics", "~2 s"),
     "renderfixed": ("render_fixed_values", "render rounded manuscript values", "~2 s"),
     "iidnull": ("simulation_iid_null", "legacy own-row independent-row null", "~6 min"),
     "multiconfig": ("multiconfig_sensitivity", "1% and 5% within-study flips", "~12 min"),
@@ -93,7 +100,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "verify": ("verify_package", "package self-check", "~10 s"),
 }
 
-ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence1000", "fullcurated1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
+ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "fixed3d1000", "rmsfixed", "rms1000", "balancefixed", "pcoafixed", "pcoa1000", "figfixed", "figprisma", "convergence1000", "fullcurated1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "simmixed", "simmixed100", "figmixed", "rankings", "renderfixed",
          "multiconfig", "iidnull", "perturb", "pertclust", "pertdir", "coherence", "threed",
          "tail", "balance", "flagged", "tailperm", "tailglobal", "q95corpus", "leverage", "q95cal", "holdout",
          "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "consistency", "verify"]
@@ -121,6 +128,34 @@ def run_step(name: str) -> None:
                 "--out", os.path.join(
                     ROOT, "results", "unit_revision_fixed",
                     "convergence_1000.json",
+                ),
+            ]
+        elif name == "simmixed100":
+            sys.argv += [
+                "--replicates", "100", "--draws", "100",
+                "--out", os.path.join(
+                    ROOT, "results", "post_audit", "simulation_mixed_100draw.json"
+                ),
+            ]
+        elif name == "pcoa1000":
+            sys.argv += [
+                "--draws", "1000",
+                "--out", os.path.join(
+                    ROOT, "results", "unit_revision_fixed", "pcoa_contrast_1000.json"
+                ),
+            ]
+        elif name == "fixed3d1000":
+            sys.argv += [
+                "--draws", "1000", "--dims", "3",
+                "--out", os.path.join(
+                    ROOT, "results", "unit_revision_fixed", "fixed3d_contrast_1000.json"
+                ),
+            ]
+        elif name == "rms1000":
+            sys.argv += [
+                "--draws", "1000", "--drift-summary", "rms",
+                "--out", os.path.join(
+                    ROOT, "results", "unit_revision_fixed", "rms_sensitivity_1000.json"
                 ),
             ]
         elif name == "fullcurated1000":

@@ -1,6 +1,6 @@
 # Current fixed-evaluation audit outputs
 
-Release: `v1.13.2-2026-11-29`.
+Release: `v1.14.0-2026-11-29`.
 
 Generated from `data/coverage_matrix_primary.csv` unless a file is explicitly
 labeled full-curated. Primary focal claims use single-configuration studies
@@ -31,9 +31,11 @@ drifts and control-drift lists are deposited alongside per-study estimates.
 - `convergence_500.json`: separate 500-draw convergence run.
 - `log_contrast_summary.json` and `.csv`: canonical log contrasts, conditional/two-level ranges, donor-count strata, exact paired Bstudy–Bblock contrasts, sensitivity batch diagnostics, and draw-count comparisons.
 - `absolute_drift_summary.json` and `.csv`: absolute focal-block and control median drifts on the shared Bstudy-eligible set.
-- `fixed3d_contrast.json`: current fixed-set 3-D PCA sensitivity (100 draws).
-- `pcoa_contrast.json`: current fixed-set two-dimensional Jaccard PCoA sensitivity (100 draws).
-- `rms_sensitivity.json`: current fixed-set PCA sensitivity using RMS event drift (100 draws).
+- `fixed3d_contrast_1000.json`: canonical 1,000-draw fixed-set 3-D PCA sensitivity.
+- `pcoa_contrast_1000.json`: canonical 1,000-draw fixed-set Jaccard PCoA sensitivity.
+- `rms_sensitivity_1000.json`: canonical 1,000-draw fixed-set RMS sensitivity.
+- `fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: 100-draw convergence baselines.
+- `ranking_summary.json` and `ranking_by_paper.csv`: A–Bstudy rank correlation, top-k overlap, and per-paper rank changes.
 - `control_balance.json`: current Bstudy/Bblock balance and donor composition, sourced from `convergence_1000.json`.
 - `sensitivity_full_curated_1000.json`: canonical 1,000-draw full-curated 117-paper sensitivity.
 - `sensitivity_full_curated.json`: 100-draw full-curated convergence baseline.
@@ -45,8 +47,8 @@ drifts and control-drift lists are deposited alongside per-study estimates.
 
 Primary and full-curated 2-D PCA use canonical 1,000-draw runs. The 100- and
 500-draw primary runs and the 100-draw full-curated run are convergence
-baselines. The 3-D, PCoA, and RMS sensitivities remain 100-draw checks with
-reported batch diagnostics. Exact paired donor-pool contrasts use zero tolerance
+baselines. The 3-D, PCoA, and RMS sensitivities use canonical 1,000-draw runs;
+their 100-draw files are convergence baselines. Exact paired donor-pool contrasts use zero tolerance
 `1e-12`; primary signs are 28/16/30 and full-curated signs are 7/37/48
 (positive/negative/zero). Non-identical-pool medians are 0.0166 (primary, n=50)
 and −0.0205 (full-curated, n=64); shared-paper sign transitions and B169/B128/B052

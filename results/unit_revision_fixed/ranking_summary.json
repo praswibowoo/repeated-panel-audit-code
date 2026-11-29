@@ -1,0 +1,231 @@
+{
+  "source": "results/unit_revision_fixed/convergence_1000.json",
+  "overall": {
+    "n": 74,
+    "spearman_A_Bstudy": 0.8253980007404663,
+    "top5_overlap": 1,
+    "top5_jaccard": 0.1111111111111111,
+    "top10_overlap": 5,
+    "top10_jaccard": 0.3333333333333333,
+    "top15_overlap": 9,
+    "top15_jaccard": 0.42857142857142855,
+    "top20_overlap": 13,
+    "top20_jaccard": 0.48148148148148145
+  },
+  "by_stratum": {
+    "2-5": {
+      "n": 47,
+      "spearman_A_Bstudy": 0.9529370952821462,
+      "top5_overlap": 5,
+      "top5_jaccard": 1.0,
+      "top10_overlap": 8,
+      "top10_jaccard": 0.6666666666666666,
+      "top15_overlap": 14,
+      "top15_jaccard": 0.875,
+      "top20_overlap": 19,
+      "top20_jaccard": 0.9047619047619048
+    },
+    "6-10": {
+      "n": 20,
+      "spearman_A_Bstudy": 0.9669172932330825,
+      "top5_overlap": 3,
+      "top5_jaccard": 0.42857142857142855,
+      "top10_overlap": 10,
+      "top10_jaccard": 1.0,
+      "top15_overlap": 15,
+      "top15_jaccard": 1.0,
+      "top20_overlap": 20,
+      "top20_jaccard": 1.0
+    },
+    ">=11": {
+      "n": 7,
+      "spearman_A_Bstudy": 0.9642857142857145,
+      "top5_overlap": 5,
+      "top5_jaccard": 1.0
+    }
+  },
+  "largest_downward_rank_changes": [
+    {
+      "paper": "B022",
+      "rows": 12,
+      "A_ratio": 2.6685912431471723,
+      "Bstudy_ratio": 0.8169979342108449,
+      "rank_A": 13.0,
+      "rank_Bstudy": 46.0,
+      "rank_change_Bstudy_minus_A": 33.0
+    },
+    {
+      "paper": "B009",
+      "rows": 12,
+      "A_ratio": 3.245681292317618,
+      "Bstudy_ratio": 1.0659251308510744,
+      "rank_A": 10.0,
+      "rank_Bstudy": 36.0,
+      "rank_change_Bstudy_minus_A": 26.0
+    },
+    {
+      "paper": "B118",
+      "rows": 10,
+      "A_ratio": 0.9791976672601962,
+      "Bstudy_ratio": 0.243097416390438,
+      "rank_A": 47.0,
+      "rank_Bstudy": 71.0,
+      "rank_change_Bstudy_minus_A": 24.0
+    },
+    {
+      "paper": "B012",
+      "rows": 12,
+      "A_ratio": 3.2256901799307123,
+      "Bstudy_ratio": 1.0911610245819898,
+      "rank_A": 11.0,
+      "rank_Bstudy": 34.0,
+      "rank_change_Bstudy_minus_A": 23.0
+    },
+    {
+      "paper": "B050",
+      "rows": 7,
+      "A_ratio": 1.0134626488550171,
+      "Bstudy_ratio": 0.3949673477708775,
+      "rank_A": 45.0,
+      "rank_Bstudy": 68.0,
+      "rank_change_Bstudy_minus_A": 23.0
+    },
+    {
+      "paper": "B015",
+      "rows": 6,
+      "A_ratio": 1.2205250889412764,
+      "Bstudy_ratio": 0.5596559029785045,
+      "rank_A": 39.0,
+      "rank_Bstudy": 59.0,
+      "rank_change_Bstudy_minus_A": 20.0
+    },
+    {
+      "paper": "B007",
+      "rows": 8,
+      "A_ratio": 1.2427025087107544,
+      "Bstudy_ratio": 0.5834549221197846,
+      "rank_A": 38.0,
+      "rank_Bstudy": 56.0,
+      "rank_change_Bstudy_minus_A": 18.0
+    },
+    {
+      "paper": "B126",
+      "rows": 6,
+      "A_ratio": 1.7282201794068106,
+      "Bstudy_ratio": 0.8080895252586986,
+      "rank_A": 29.0,
+      "rank_Bstudy": 47.0,
+      "rank_change_Bstudy_minus_A": 18.0
+    },
+    {
+      "paper": "B179",
+      "rows": 8,
+      "A_ratio": 1.480780906057539,
+      "Bstudy_ratio": 0.679912850628385,
+      "rank_A": 33.0,
+      "rank_Bstudy": 51.0,
+      "rank_change_Bstudy_minus_A": 18.0
+    },
+    {
+      "paper": "B211",
+      "rows": 6,
+      "A_ratio": 0.942024152729234,
+      "Bstudy_ratio": 0.44442080322190686,
+      "rank_A": 48.0,
+      "rank_Bstudy": 66.0,
+      "rank_change_Bstudy_minus_A": 18.0
+    }
+  ],
+  "largest_upward_rank_changes": [
+    {
+      "paper": "B078",
+      "rows": 4,
+      "A_ratio": 0.6581876443961412,
+      "Bstudy_ratio": 0.7244084011460921,
+      "rank_A": 66.0,
+      "rank_Bstudy": 48.0,
+      "rank_change_Bstudy_minus_A": -18.0
+    },
+    {
+      "paper": "B021",
+      "rows": 5,
+      "A_ratio": 1.709946264255126,
+      "Bstudy_ratio": 1.8583594267528265,
+      "rank_A": 30.0,
+      "rank_Bstudy": 14.0,
+      "rank_change_Bstudy_minus_A": -16.0
+    },
+    {
+      "paper": "B030",
+      "rows": 4,
+      "A_ratio": 1.7287527953466533,
+      "Bstudy_ratio": 1.8919328348870956,
+      "rank_A": 28.0,
+      "rank_Bstudy": 12.0,
+      "rank_change_Bstudy_minus_A": -16.0
+    },
+    {
+      "paper": "B161",
+      "rows": 4,
+      "A_ratio": 1.9517965911446458,
+      "Bstudy_ratio": 2.216607515005874,
+      "rank_A": 26.0,
+      "rank_Bstudy": 10.0,
+      "rank_change_Bstudy_minus_A": -16.0
+    },
+    {
+      "paper": "B133",
+      "rows": 4,
+      "A_ratio": 0.6815606744841959,
+      "Bstudy_ratio": 0.7196017620779059,
+      "rank_A": 64.0,
+      "rank_Bstudy": 49.0,
+      "rank_change_Bstudy_minus_A": -15.0
+    },
+    {
+      "paper": "B139",
+      "rows": 4,
+      "A_ratio": 0.6706264529743633,
+      "Bstudy_ratio": 0.7006990810701553,
+      "rank_A": 65.0,
+      "rank_Bstudy": 50.0,
+      "rank_change_Bstudy_minus_A": -15.0
+    },
+    {
+      "paper": "B154",
+      "rows": 4,
+      "A_ratio": 0.6161488033375319,
+      "Bstudy_ratio": 0.6513301900670018,
+      "rank_A": 67.0,
+      "rank_Bstudy": 52.0,
+      "rank_change_Bstudy_minus_A": -15.0
+    },
+    {
+      "paper": "B159",
+      "rows": 4,
+      "A_ratio": 0.8029669401460623,
+      "Bstudy_ratio": 0.8776733226373329,
+      "rank_A": 57.0,
+      "rank_Bstudy": 42.0,
+      "rank_change_Bstudy_minus_A": -15.0
+    },
+    {
+      "paper": "B062",
+      "rows": 4,
+      "A_ratio": 0.7814707995723209,
+      "Bstudy_ratio": 0.8471111573175854,
+      "rank_A": 58.0,
+      "rank_Bstudy": 44.0,
+      "rank_change_Bstudy_minus_A": -14.0
+    },
+    {
+      "paper": "B125",
+      "rows": 4,
+      "A_ratio": 0.9994311001001608,
+      "Bstudy_ratio": 1.1250374906794443,
+      "rank_A": 46.0,
+      "rank_Bstudy": 32.0,
+      "rank_change_Bstudy_minus_A": -14.0
+    }
+  ]
+}

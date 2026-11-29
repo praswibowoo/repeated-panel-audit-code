@@ -21,8 +21,11 @@ OUT_CSV = FIXED / "log_contrast_summary.csv"
 SOURCE_SPECS = [
     ("primary_2d_pca", "common_contrast.json"),
     ("primary_3d_pca", "fixed3d_contrast.json"),
+    ("primary_3d_pca_1000", "fixed3d_contrast_1000.json"),
     ("primary_jaccard_pcoa", "pcoa_contrast.json"),
+    ("primary_jaccard_pcoa_1000", "pcoa_contrast_1000.json"),
     ("primary_rms", "rms_sensitivity.json"),
+    ("primary_rms_1000", "rms_sensitivity_1000.json"),
     ("full_curated_2d_pca_100", "sensitivity_full_curated.json"),
     ("full_curated_2d_pca_1000", "sensitivity_full_curated_1000.json"),
     ("primary_2d_pca_500", "convergence_500.json"),
@@ -182,7 +185,7 @@ def build_primary_full_transitions(primary: dict, full: dict) -> dict:
 
 def build_case_diagnostics(primary: dict, full: dict) -> dict:
     result = {}
-    for paper in ("B169", "B128", "B052"):
+    for paper in ("B169", "B002", "B128", "B052"):
         result[paper] = {}
         for label, data in (("primary", primary), ("full_curated", full)):
             if paper not in data["meta"]:

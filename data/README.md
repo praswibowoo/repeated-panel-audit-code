@@ -70,9 +70,11 @@ These files are under `results/unit_revision_fixed/` in this package:
 | File | Role |
 |---|---|
 | `common_contrast.json` | 100-draw convergence baseline with exhaustive Bstudy/Bblock, retained for provenance and draw-count comparisons. |
-| `fixed3d_contrast.json` | Current fixed-set 3-D PCA sensitivity. |
-| `pcoa_contrast.json` | Current fixed-set two-dimensional Jaccard PCoA sensitivity. |
-| `rms_sensitivity.json` | Current fixed-set PCA sensitivity using RMS event drift. |
+| `fixed3d_contrast_1000.json` | Canonical 1,000-draw fixed-set 3-D PCA sensitivity. |
+| `pcoa_contrast_1000.json` | Canonical 1,000-draw fixed-set Jaccard PCoA sensitivity. |
+| `rms_sensitivity_1000.json` | Canonical 1,000-draw fixed-set RMS sensitivity. |
+| `fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json` | 100-draw convergence baselines. |
+| `ranking_summary.json`, `ranking_by_paper.csv` | A–Bstudy rank correlation, top-k overlap, and per-paper rank changes. |
 | `control_balance.json` | Current Bstudy/Bblock balance, donor composition, and missing-donor studies. |
 | `sensitivity_full_curated_1000.json` | Canonical 1,000-draw full-curated 117-paper sensitivity. |
 | `sensitivity_full_curated.json` | 100-draw full-curated convergence baseline. |
@@ -91,7 +93,9 @@ These files are under `results/unit_revision_fixed/` in this package:
 
 | File | Role |
 |---|---|
-| `../results/post_audit/simulation_fixed.json` | Fixed-set clustered and independent-row benchmarks, including per-corpus paired log A−Bblock summaries; planted result retained in JSON but not reported in the manuscript. |
+| `../results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary clustered and independent-row benchmarks; planted result retained in JSON but not reported in the manuscript. |
+| `../results/post_audit/simulation_mixed.json` | Mixed-block-size coherent, independent-row, and multi-configuration mechanism benchmark with per-corpus and per-paper outputs. |
+| `../results/post_audit/simulation_mixed_100draw.json` | 100-draw Monte Carlo stability check for the mixed-block-size benchmark. |
 | `../results/post_audit/hamming_collapse_review.json` | Post-correction own-row Hamming-collapse ratios and configuration counts. |
 | `ca_sensitivity.json` | Legacy own-row correspondence-analysis sensitivity. |
 | `water_only_check.json` | Legacy own-row water-only sensitivity. |

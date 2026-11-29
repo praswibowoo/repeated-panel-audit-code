@@ -1,6 +1,6 @@
 # Code map
 
-Release: `v1.13.2-2026-11-29`. Run scripts from the repository root.
+Release: `v1.14.0-2026-11-29`. Run scripts from the repository root.
 
 ## Current primary analyses
 
@@ -16,16 +16,19 @@ removed from current code and outputs.
 |---|---|---|
 | `build_primary_corpus.py` | Rebuild primary matrix, manifest, exclusions, and coder-concordance summary | `data/coverage_matrix_primary.csv`, `data/primary_corpus_summary.json` |
 | `audit_correction_impact.py` | Reverse approved corrections and quantify full-curated and primary-specific configuration/status/donor impact | `data/duplicate_pair_correction_impact_audit.json` |
-| `unit_revision_fixed.py` | Primary fixed-set PCA; A/B/C Monte Carlo, exhaustive Bstudy/Bblock, nested-pool diagnostics, strata, ratio-of-medians contrasts | `results/unit_revision_fixed/common_contrast.json` |
-| `fixed3d_sensitivity.py` | Primary fixed-set 3-D PCA sensitivity | `results/unit_revision_fixed/fixed3d_contrast.json` |
-| `rms_fixed_sensitivity.py` | Primary fixed-set PCA with RMS event drift | `results/unit_revision_fixed/rms_sensitivity.json` |
+| `unit_revision_fixed.py` | Primary/full-curated fixed-set PCA and 3-D/RMS sensitivities; A/B/C Monte Carlo, exhaustive Bstudy/Bblock, nested-pool diagnostics, strata, ratio-of-medians contrasts | `results/unit_revision_fixed/convergence_1000.json`, `sensitivity_full_curated_1000.json`, `fixed3d_contrast_1000.json`, `rms_sensitivity_1000.json` |
+| `fixed3d_sensitivity.py` | 100-draw 3-D PCA convergence baseline; canonical 1,000-draw run uses `unit_revision_fixed.py --dims 3` | `results/unit_revision_fixed/fixed3d_contrast.json`, `fixed3d_contrast_1000.json` |
+| `rms_fixed_sensitivity.py` | 100-draw RMS convergence baseline; canonical 1,000-draw run uses `unit_revision_fixed.py --drift-summary rms` | `results/unit_revision_fixed/rms_sensitivity.json`, `rms_sensitivity_1000.json` |
 | `control_balance_fixed.py` | Primary Bstudy/Bblock balance, donor composition, and missing-donor summary | `results/unit_revision_fixed/control_balance.json` |
-| `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock | `results/unit_revision_fixed/pcoa_contrast.json` |
-| `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock uses 30 donor draws with replacement, and per-corpus paired log outputs are saved | `results/post_audit/simulation_fixed.json` |
+| `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock; 100- and 1,000-draw outputs | `results/unit_revision_fixed/pcoa_contrast.json`, `pcoa_contrast_1000.json` |
+| `simulation_fixed.py` | Fixed \(n_s=8\) synthetic benchmarks; Bblock uses 30 donor draws with replacement, and per-corpus paired log outputs are saved | `results/post_audit/simulation_fixed.json` |
+| `simulation_mixed.py` | Mixed-block-size coherent A–Bstudy, independent-row A–Bpaper, and multi-configuration A–Bblock mechanism benchmarks, with 30/100-draw stability outputs | `results/post_audit/simulation_mixed.json`, `simulation_mixed_100draw.json` |
+| `summarize_rankings.py` | A–Bstudy rank correlation, top-k overlap, and per-paper rank changes | `results/unit_revision_fixed/ranking_summary.json`, `ranking_by_paper.csv` |
 | `summarize_log_contrasts.py` | Derive log control ratios, conditional/two-level ranges, exact paired and non-identical-pool contrasts, sign transitions/case diagnostics, sensitivity batch diagnostics, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
 | `summarize_absolute_drifts.py` | Summarize absolute focal-block and control median drifts by design and stratum | `results/unit_revision_fixed/absolute_drift_summary.json`, `absolute_drift_summary.csv` |
 | `render_fixed_values.py` | Render rounded values from current deposited JSONs | `results/unit_revision_fixed/manuscript_values.json` |
 | `make_fig_paired_contrast.py` | Primary paired-contrast figure | `figures/fig_paired_contrast.pdf` |
+| `make_fig_mixed_simulation.py` | Mixed-block-size simulation figure | `figures/fig_mixed_simulation.pdf` |
 | `make_fig_prisma.py` | Corpus provenance through the primary set | `figures/figS1_prisma_flow.pdf` |
 | `export_strata.py` | Flat exploratory-stratum and donor-pool exports, including shared-Bstudy-set A medians | `results/unit_revision_fixed/strata_sensitivity.csv`, `donor_pool_by_focal.csv` |
 | `compare_convergence.py` | Compare 100- and 500-draw outputs | `results/unit_revision_fixed/convergence_100_vs_500.json` |
@@ -50,15 +53,19 @@ python3 code/build_primary_corpus.py
 python3 code/audit_correction_impact.py
 python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
 python3 code/unit_revision_fixed.py --draws 1000 --matrix data/coverage_matrix.csv --out results/unit_revision_fixed/sensitivity_full_curated_1000.json
-python3 code/fixed3d_sensitivity.py
-python3 code/pcoa_fixed.py --draws 100
-python3 code/rms_fixed_sensitivity.py
+python3 code/unit_revision_fixed.py --draws 1000 --dims 3 --out results/unit_revision_fixed/fixed3d_contrast_1000.json
+python3 code/pcoa_fixed.py --draws 1000 --out results/unit_revision_fixed/pcoa_contrast_1000.json
+python3 code/unit_revision_fixed.py --draws 1000 --drift-summary rms --out results/unit_revision_fixed/rms_sensitivity_1000.json
 python3 code/control_balance_fixed.py
 python3 code/simulation_fixed.py --replicates 100
+python3 code/simulation_mixed.py --replicates 100 --draws 30
+python3 code/simulation_mixed.py --replicates 100 --draws 100 --out results/post_audit/simulation_mixed_100draw.json
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
+python3 code/summarize_rankings.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
+python3 code/make_fig_mixed_simulation.py
 python3 code/export_strata.py
 python3 code/check_release_consistency.py
 python3 code/verify_package.py

@@ -2,7 +2,7 @@
 
 **Manuscript:** *Row-count versus whole-paper controls for repeated binary coverage blocks*
 
-**Release:** `v1.13.2-2026-11-29`.
+**Release:** `v1.14.0-2026-11-29`.
 
 This file maps manuscript items to current code and deposited outputs. Legacy files are identified explicitly and are not current primary evidence.
 
@@ -14,6 +14,8 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 | Table 2 | Co-primary log control ratio `log(R_A/R_Bstudy)` and secondary raw A−Bstudy difference by focal-row stratum | `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/log_contrast_summary.csv`, `results/unit_revision_fixed/strata_sensitivity.csv` |
 | Table 3 | Three-factor framework: fit weighting × deletion unit × donor-sampling distribution | Current Table 2 and SI Tables S2–S5 |
 | Fig. 1 | A versus exhaustive Bstudy on 74 eligible papers; primary log control ratio by focal-row count, exact 12-row median, and one-donor 18-row annotations | `code/make_fig_paired_contrast.py`, `results/unit_revision_fixed/convergence_1000.json` |
+| Fig. 2 | Mixed-block-size mechanism benchmark across coherent, independent-row, and multi-configuration scenarios | `code/simulation_mixed.py`, `code/make_fig_mixed_simulation.py`, `results/post_audit/simulation_mixed.json` |
+| Ranking analysis | A versus Bstudy rank correlation, top-k overlap, and per-paper rank changes | `code/summarize_rankings.py`, `results/unit_revision_fixed/ranking_summary.json`, `ranking_by_paper.csv` |
 
 ## Supplementary information
 
@@ -23,8 +25,8 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 | Table S1 | Eligibility, exclusions, verification, and coder concordance | `code/build_primary_corpus.py`, `data/corpus_manifest_audit.csv`, `data/primary_corpus_exclusions.csv`, `data/primary_corpus_summary.json` |
 | Table S2/S2b | Fixed designs, primary log and secondary raw contrasts, donor availability, pool sizes, two-level sensitivity, absolute drift summaries, and upper-tail eligibility/drifts | `code/unit_revision_fixed.py`, `code/summarize_log_contrasts.py`, `code/summarize_absolute_drifts.py`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/absolute_drift_summary.json` |
 | Table S3 | Bstudy/Bblock balance and donor composition | `code/control_balance_fixed.py`, `results/unit_revision_fixed/control_balance.json` |
-| Table S4 | Fixed-set synthetic benchmarks, including paired log A−Bblock | `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json` |
-| Table S5 | Fixed 3-D PCA, PCoA, and RMS sensitivities, including primary log contrasts | `code/fixed3d_sensitivity.py`, `code/pcoa_fixed.py`, `code/rms_fixed_sensitivity.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
+| Table S4 | Mixed-block-size mechanism benchmark, 30-versus-100-draw stability check, and fixed \(n_s=8\) secondary benchmark | `code/simulation_mixed.py`, `results/post_audit/simulation_mixed.json`, `simulation_mixed_100draw.json`, `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json` |
+| Table S5 | Canonical 1,000-draw 3-D PCA, Jaccard PCoA, and RMS sensitivities in primary-log and secondary-raw panels | `code/unit_revision_fixed.py`, `code/pcoa_fixed.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/fixed3d_contrast_1000.json`, `pcoa_contrast_1000.json`, `rms_sensitivity_1000.json`, `log_contrast_summary.json` |
 | Table S6 | Full-curated corpus sensitivity, exact paired donor-pool contrast, non-identical-pool subset, sensitivity batch diagnostics, and draw convergence | `results/unit_revision_fixed/sensitivity_full_curated_1000.json`, `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/convergence_100_vs_500.json`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
 | Table S7 | Parameter dictionary and scenario-coding rules | `data/parameter_dictionary.csv`, `docs/scenario_coding_rules.md`, `docs/primary_corpus.md` |
 
@@ -48,7 +50,10 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 
 - `results/unit_revision_fixed/convergence_1000.json`: canonical primary 2-D estimates, strata, donor-pool distributions, nesting, per-paper ratios, block drifts, and control drifts.
 - `results/unit_revision_fixed/common_contrast.json`: 100-draw convergence baseline retained for provenance and draw-count comparisons.
-- `results/unit_revision_fixed/fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: fixed sensitivities.
+- `results/unit_revision_fixed/fixed3d_contrast_1000.json`, `pcoa_contrast_1000.json`, `rms_sensitivity_1000.json`: canonical 1,000-draw fixed sensitivities.
+- `results/unit_revision_fixed/fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: 100-draw convergence baselines.
+- `results/post_audit/simulation_mixed.json`: mixed-block-size mechanism benchmark with per-corpus and per-paper outputs.
+- `results/unit_revision_fixed/ranking_summary.json` and `ranking_by_paper.csv`: A–Bstudy ranking diagnostics.
 - `results/unit_revision_fixed/sensitivity_full_curated_1000.json`: canonical 1,000-draw full-curated sensitivity.
 - `results/unit_revision_fixed/sensitivity_full_curated.json`: 100-draw full-curated convergence baseline.
 - `results/unit_revision_fixed/convergence_500.json` and `convergence_100_vs_500.json`: draw-convergence check.

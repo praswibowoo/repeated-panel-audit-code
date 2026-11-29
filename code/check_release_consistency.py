@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-RELEASE = "v1.13.2-2026-11-29"
+RELEASE = "v1.14.0-2026-11-29"
 CANONICAL_METHOD = "primary_2d_pca_1000"
 CANONICAL_DRAWS = 1000
 
@@ -41,33 +41,40 @@ CODE_DOCS = [
     "data/README.md",
     "results/unit_revision_fixed/README.md",
     "RELEASE_UPLOAD.md",
-    "docs/audit/REVISION_2026-11-29_V1.13.2_AUDIT.md",
+    "docs/audit/REVISION_2026-11-29_V1.14_AUDIT.md",
 ]
 
 REQUIRED_CANONICAL = [
     "1,000-draw run is canonical",
-    "median was 0.17",
+    "median log A$-$Bstudy contrast was 0.17",
     "0.76 (0.74",
     "1.85",
     "0.66 in the full-curated corpus",
-    "ranged from 1.04 to 1.75",
+    "remained positive across the sensitivity runs",
     "0.466",
     "Table S2b",
     "median zero in both corpora",
     "Panel G: sensitivity batch diagnostics",
     "canonical 1,000-draw full-curated",
-    "28 positive versus 16 negative",
+    "28 / 16 / 30",
     "B169 (+0.953)",
     "blinded human primary coder",
-    "ten 10-draw batch",
     "All-paper",
-    "non-identical donor pools",
+    "non-identical-pool subset",
     "13 changed from positive to negative",
     "B169 has seven rows",
     "Confusion matrix",
     "Panel F: upper-tail eligibility",
     "5,000 resamples",
-    "not formal confidence bounds",
+    "1,000-draw 3-D PCA and RMS sensitivities",
+    "supportive rather than a fully isolated test of coherence",
+    "Mixed-block-size simulations",
+    "coherent single-configuration simulation",
+    "Spearman correlation 0.825",
+    "simulation-only exact-size whole-paper control",
+    "Evaluation geometry differs",
+    "average ranks for ties",
+    "all-paper median",
     "Spearman $\\rho=0.33$",
     "Spearman correlation 0.70",
     "Spearman $\\rho=0.38$",
@@ -96,6 +103,14 @@ STALE_PATTERNS = [
     r"31 / 19 / 24",
     r"31 positive versus 19 negative",
     r"means 0\.052 primary and 0\.008 full-curated",
+    r"pdfkeywords=.*influence diagnostics",
+    r"\\keywords\{.*influence diagnostics",
+    r"100-draw sensitivity runs gave",
+    r"there is no reversal in the median within-paper",
+    r"whereas independent rows do not",
+    r"configuration-level Bblock or protocol C",
+    r"two designs weight strata differently",
+    r"must not be subtracted",
 ]
 
 CODE_STALE_PATTERNS = [
@@ -132,7 +147,7 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.13.2"),
+        ("CITATION.cff", "version: 1.14.0"),
         ("README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
         ("results/unit_revision_fixed/README.md", RELEASE),
@@ -154,7 +169,15 @@ def check_canonical_outputs() -> None:
     balance = fixed / "control_balance.json"
     absolute = fixed / "absolute_drift_summary.json"
     simulation = ROOT / "results" / "post_audit" / "simulation_fixed.json"
-    for path in (canonical, full_canonical, summary, summary_csv, balance, absolute, simulation):
+    simulation_mixed = ROOT / "results" / "post_audit" / "simulation_mixed.json"
+    simulation_mixed_100 = ROOT / "results" / "post_audit" / "simulation_mixed_100draw.json"
+    ranking = fixed / "ranking_summary.json"
+    sensitivity_1000 = [
+        fixed / "fixed3d_contrast_1000.json",
+        fixed / "pcoa_contrast_1000.json",
+        fixed / "rms_sensitivity_1000.json",
+    ]
+    for path in (canonical, full_canonical, summary, summary_csv, balance, absolute, simulation, simulation_mixed, simulation_mixed_100, ranking, *sensitivity_1000):
         if not path.exists():
             fail(f"missing canonical output {path.relative_to(ROOT)}")
     if failures:
@@ -170,6 +193,10 @@ def check_canonical_outputs() -> None:
         fail("full-curated canonical file is not 1,000 draws")
     if full_data["design"]["corpus"] != "full_curated":
         fail("full-curated canonical corpus identity mismatch")
+    for path in sensitivity_1000:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        if obj["design"]["draws"] != CANONICAL_DRAWS:
+            fail(f"1,000-draw sensitivity mismatch: {path.name}")
 
     log = json.loads(summary.read_text(encoding="utf-8"))
     primary = log["methods"][CANONICAL_METHOD]["sets"]["all_bstudy_eligible"]["ABstudy"]
@@ -254,6 +281,19 @@ def check_canonical_outputs() -> None:
     per_corpus = sim.get("per_corpus", {}).get("H0_repeated", [])
     if len(per_corpus) != 100:
         fail("synthetic H0 per-corpus output is not length 100")
+    mixed = json.loads(simulation_mixed.read_text(encoding="utf-8"))
+    if mixed["design"]["replicates"] != 100 or mixed["design"]["block_sizes"] != [2, 4, 6, 8, 12, 16]:
+        fail("mixed-block-size simulation design mismatch")
+    if mixed["design"].get("estimator") != "ratio_of_medians":
+        fail("mixed-block-size simulation estimator mismatch")
+    mixed100 = json.loads(simulation_mixed_100.read_text(encoding="utf-8"))
+    if mixed100["design"]["draws"] != 100 or mixed100["design"]["replicates"] != 100:
+        fail("mixed-block-size 100-draw stability design mismatch")
+    rank = json.loads(ranking.read_text(encoding="utf-8"))
+    if abs(rank["overall"]["spearman_A_Bstudy"] - 0.8253980007404663) > 1e-12:
+        fail("A-Bstudy ranking correlation mismatch")
+    if rank["overall"]["top5_overlap"] != 1 or rank["overall"]["top10_overlap"] != 5:
+        fail("A-Bstudy top-rank overlap mismatch")
 
 
 def scan_code_docs() -> None:
