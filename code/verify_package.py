@@ -626,7 +626,7 @@ def main() -> int:
         failures.append("fixed ABstudy per-study log values missing")
 
     derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
-    check("derived log schema", derived["schema_version"], 4)
+    check("derived log schema", derived["schema_version"], 5)
     check("derived canonical method", derived["canonical_method"], "primary_2d_pca_1000")
     check("derived canonical draws", derived["canonical_draws"], 1000, 0)
     primary_log = derived["methods"]["primary_2d_pca_1000"]["sets"]
@@ -672,6 +672,18 @@ def main() -> int:
     check("full paired donor zero tolerance", full_dp["zero_tolerance"], 1e-12, 0)
     check("primary paired donor signs", (primary_dp["positive_n"], primary_dp["negative_n"], primary_dp["zero_n"]), (28, 16, 30))
     check("full paired donor signs", (full_dp["positive_n"], full_dp["negative_n"], full_dp["zero_n"]), (7, 37, 48))
+    primary_ni = derived["primary_nonidentical_pool_contrast"]["all_bstudy_eligible"]
+    full_ni = derived["full_curated_nonidentical_pool_contrast"]["all_bstudy_eligible"]
+    check("primary nonidentical pool n", primary_ni["pool_difference_n"], 50, 0)
+    check("full nonidentical pool n", full_ni["pool_difference_n"], 64, 0)
+    check("primary nonidentical median", primary_ni["median"], 0.016598228815239223, 1e-12)
+    check("full nonidentical median", full_ni["median"], -0.02051572877636139, 1e-12)
+    transitions = derived["primary_full_sign_transitions"]
+    check("shared sign transition n", transitions["shared_n"], 74, 0)
+    check("positive-to-negative transitions", transitions["transitions"].get("positive_to_negative"), 13, 0)
+    check("positive-to-zero transitions", transitions["transitions"].get("positive_to_zero"), 12, 0)
+    check("B169 primary donors", (derived["case_diagnostics"]["B169"]["primary"]["bstudy_donors"], derived["case_diagnostics"]["B169"]["primary"]["bblock_donors"]), (2, 3))
+    check("B169 full donors", (derived["case_diagnostics"]["B169"]["full_curated"]["bstudy_donors"], derived["case_diagnostics"]["B169"]["full_curated"]["bblock_donors"]), (4, 5))
     check("batch diagnostics methods", set(derived["batch_diagnostics"]), set(derived["methods"]))
     for key, want in {
         "ABSTUDY_LOG_ALL": "0.1687",
@@ -689,6 +701,10 @@ def main() -> int:
         "FULL_DONOR_POOL_PAIRED_POSITIVE_N": "7",
         "FULL_DONOR_POOL_PAIRED_NEGATIVE_N": "37",
         "FULL_DONOR_POOL_PAIRED_ZERO_N": "48",
+        "PRIMARY_DONOR_POOL_NONIDENTICAL_POOL_N": "50",
+        "PRIMARY_DONOR_POOL_NONIDENTICAL_POOL_MEDIAN": "0.0166",
+        "FULL_DONOR_POOL_NONIDENTICAL_POOL_N": "64",
+        "FULL_DONOR_POOL_NONIDENTICAL_POOL_MEDIAN": "-0.0205",
         "ABSTUDY_LOG_TWO_LEVEL": "0.1710",
         "ABBLOCK_LOG_TWO_LEVEL": "0.0819",
     }.items():
@@ -717,7 +733,7 @@ def main() -> int:
                 int(row["n_batches"]) > 0,
                 True,
             )
-        if row["n"] == "0":
+        if row["n"] == "0" and row["record_type"] in {"conditional", "donor_conditional", "two_level"}:
             check(
                 f"CSV empty bootstrap {row['record_type']} {row['set']} {row['contrast']}",
                 row.get("n_boot"),

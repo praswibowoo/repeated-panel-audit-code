@@ -230,6 +230,12 @@ def main() -> None:
         vals[f"{prefix}_PAIRED_NEGATIVE_N"] = str(dp["negative_n"])
         vals[f"{prefix}_PAIRED_ZERO_N"] = str(dp["zero_n"])
         vals[f"{prefix}_PAIRED_N"] = str(dp["n"])
+        ni = log_methods[method]["nonidentical_pool_contrast"]["all_bstudy_eligible"]
+        vals[f"{prefix}_NONIDENTICAL_POOL_N"] = str(ni["pool_difference_n"])
+        vals[f"{prefix}_NONIDENTICAL_POOL_MEDIAN"] = f"{ni['median']:.4f}"
+        vals[f"{prefix}_NONIDENTICAL_POOL_IQR_LO"] = f"{ni['iqr_lo']:.4f}"
+        vals[f"{prefix}_NONIDENTICAL_POOL_IQR_HI"] = f"{ni['iqr_hi']:.4f}"
+        vals[f"{prefix}_NONIDENTICAL_POOL_NONZERO_MEDIAN"] = f"{ni['nonzero_median']:.4f}"
 
     for contrast, prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
         vals.update(log_parts(log_summary["primary_two_level_log"][contrast], f"{prefix}_LOG_TWO_LEVEL"))

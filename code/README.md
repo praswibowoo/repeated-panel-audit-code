@@ -1,6 +1,6 @@
 # Code map
 
-Release: `v1.13.1-2026-11-29`. Run scripts from the repository root.
+Release: `v1.13.2-2026-11-29`. Run scripts from the repository root.
 
 ## Current primary analyses
 
@@ -22,7 +22,7 @@ removed from current code and outputs.
 | `control_balance_fixed.py` | Primary Bstudy/Bblock balance, donor composition, and missing-donor summary | `results/unit_revision_fixed/control_balance.json` |
 | `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock | `results/unit_revision_fixed/pcoa_contrast.json` |
 | `simulation_fixed.py` | Fixed-set synthetic benchmarks; Bblock uses 30 donor draws with replacement, and per-corpus paired log outputs are saved | `results/post_audit/simulation_fixed.json` |
-| `summarize_log_contrasts.py` | Derive log control ratios, conditional/two-level ranges, exact paired donor-pool contrasts, sensitivity batch diagnostics, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
+| `summarize_log_contrasts.py` | Derive log control ratios, conditional/two-level ranges, exact paired and non-identical-pool contrasts, sign transitions/case diagnostics, sensitivity batch diagnostics, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
 | `summarize_absolute_drifts.py` | Summarize absolute focal-block and control median drifts by design and stratum | `results/unit_revision_fixed/absolute_drift_summary.json`, `absolute_drift_summary.csv` |
 | `render_fixed_values.py` | Render rounded values from current deposited JSONs | `results/unit_revision_fixed/manuscript_values.json` |
 | `make_fig_paired_contrast.py` | Primary paired-contrast figure | `figures/fig_paired_contrast.pdf` |

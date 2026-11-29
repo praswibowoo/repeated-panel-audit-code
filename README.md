@@ -8,7 +8,7 @@ Code, data, and result archive for:
 >
 > *Environmental and Ecological Statistics*.
 
-Release: `v1.13.1-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
+Release: `v1.13.2-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
 
 ## Current corpus and estimator
 
@@ -101,7 +101,7 @@ optionally audit a sibling manuscript tree.
 - The primary log control ratio is `L_s = log(R_s^A / R_s^Bstudy)`. `code/summarize_log_contrasts.py` derives it from stored per-paper ratios without rerunning any analysis; conditional 10,000-paper bootstrap ranges use seed 42.
 - Raw `A−Bstudy` differences remain available as secondary estimates.
 - Primary and full-curated 2-D PCA use canonical 1,000-draw runs. The 100- and 500-draw primary runs and the 100-draw full-curated run are convergence baselines; 3-D, PCoA, and RMS remain 100-draw sensitivities with batch diagnostics.
-- The exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` uses zero tolerance `1e-12`. Its median is zero in both corpora, but nonzero signs shift from 28 positive/16 negative in the primary corpus to 7/37 in the full-curated corpus. The full-curated mean is outlier-sensitive; ordering of separate A-control medians is not a median within-paper donor-pool reversal.
+- The exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` uses zero tolerance `1e-12`. Its median is zero in both corpora, but nonzero signs shift from 28 positive/16 negative in the primary corpus to 7/37 in the full-curated corpus. Non-identical-pool medians are 0.0166 (primary, n=50) and −0.0205 (full-curated, n=64). The full-curated mean is outlier-sensitive; ordering of separate A-control medians is not a median within-paper donor-pool reversal.
 - Bstudy is the primary whole-paper control on donor-eligible single-configuration studies; every eligible whole-paper donor is enumerated.
 - The Bblock log contrast is `log(R_s^A / R_s^Bblock)` on the shared Bstudy/Bblock focal set. A−Bblock remains the secondary configuration-donor contrast; every exact-size donor configuration is enumerated, including configurations embedded in multi-configuration studies.
 - The 2–5, 6–10, and ≥11 row strata and exact 12/18-row splits are descriptive. The exploratory cut points were not prespecified. Primary donor-count categories (1–2, 3–5, 6+) are reported within each row stratum.
@@ -120,4 +120,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b and expanded S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.13.1_AUDIT.md` for the completed tolerance-and-framing audit. The v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.
+The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b and expanded S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.13.2_AUDIT.md` for the completed reporting-enhancement audit. The v1.13.1, v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.

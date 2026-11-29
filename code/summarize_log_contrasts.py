@@ -120,6 +120,89 @@ def donor_pool_summary(data: dict, papers: list[str]) -> dict:
     }
 
 
+def nonidentical_pool_summary(data: dict, papers: list[str]) -> dict:
+    """Paired donor contrast restricted to papers whose donor pools differ."""
+    differing = [
+        p for p in papers
+        if data["meta"][p]["bblock_only_donor_count"] > 0
+        or data["meta"][p]["exact_block_donors"] != data["meta"][p]["whole_study_donors"]
+    ]
+    result = donor_pool_summary(data, differing)
+    values = np.asarray([
+        np.log(data["per_paper"]["Bblock"][p] / data["per_paper"]["Bstudy"][p])
+        for p in differing
+    ], dtype=float)
+    nonzero = values[np.abs(values) > DONOR_ZERO_TOL]
+    result.update({
+        "pool_difference_n": int(len(differing)),
+        "nonzero_n": int(len(nonzero)),
+        "nonzero_median": float(np.median(nonzero)) if len(nonzero) else None,
+        "nonzero_iqr_lo": float(np.quantile(nonzero, 0.25)) if len(nonzero) else None,
+        "nonzero_iqr_hi": float(np.quantile(nonzero, 0.75)) if len(nonzero) else None,
+    })
+    return result
+
+
+def sign_label(value: float) -> str:
+    if value > DONOR_ZERO_TOL:
+        return "positive"
+    if value < -DONOR_ZERO_TOL:
+        return "negative"
+    return "zero"
+
+
+def build_primary_full_transitions(primary: dict, full: dict) -> dict:
+    primary_values = {
+        p: float(np.log(primary["per_paper"]["Bblock"][p] / primary["per_paper"]["Bstudy"][p]))
+        for p in sorted(set(primary["per_paper"]["Bstudy"]) & set(primary["per_paper"]["Bblock"]))
+    }
+    full_values = {
+        p: float(np.log(full["per_paper"]["Bblock"][p] / full["per_paper"]["Bstudy"][p]))
+        for p in sorted(set(full["per_paper"]["Bstudy"]) & set(full["per_paper"]["Bblock"]))
+    }
+    shared = sorted(set(primary_values) & set(full_values))
+    added = sorted(set(full_values) - set(primary_values))
+    transitions = {}
+    for p in shared:
+        key = f"{sign_label(primary_values[p])}_to_{sign_label(full_values[p])}"
+        transitions[key] = transitions.get(key, 0) + 1
+    added_signs = {}
+    for p in added:
+        key = sign_label(full_values[p])
+        added_signs[key] = added_signs.get(key, 0) + 1
+    return {
+        "shared_n": int(len(shared)),
+        "added_n": int(len(added)),
+        "added_papers": added,
+        "transitions": transitions,
+        "added_signs": added_signs,
+        "zero_tolerance": DONOR_ZERO_TOL,
+    }
+
+
+def build_case_diagnostics(primary: dict, full: dict) -> dict:
+    result = {}
+    for paper in ("B169", "B128", "B052"):
+        result[paper] = {}
+        for label, data in (("primary", primary), ("full_curated", full)):
+            if paper not in data["meta"]:
+                continue
+            meta = data["meta"][paper]
+            paired = None
+            if paper in data["per_paper"]["Bstudy"] and paper in data["per_paper"]["Bblock"]:
+                paired = float(np.log(
+                    data["per_paper"]["Bblock"][paper] / data["per_paper"]["Bstudy"][paper]
+                ))
+            result[paper][label] = {
+                "rows": int(meta["n_rows"]),
+                "configurations": int(meta["n_configs"]),
+                "bstudy_donors": int(meta["whole_study_donors"]),
+                "bblock_donors": int(meta["exact_block_donors"]),
+                "paired_log_Bstudy_over_Bblock": paired,
+            }
+    return result
+
+
 def batch_summary(data: dict, papers: list[str], control: str, batch_size: int) -> dict:
     """Distribution of per-batch median log contrasts from stored A draws."""
     if not papers:
@@ -313,6 +396,7 @@ def build_method(method: str, filename: str, data: dict) -> dict:
         "per_paper_log": per_paper_log,
         "sets": {},
         "donor_pool_contrast": {},
+        "nonidentical_pool_contrast": {},
     }
     shared = eligible_papers(data, "ABblock")
     for set_id, _label, low, high in ROW_SETS:
@@ -320,9 +404,9 @@ def build_method(method: str, filename: str, data: dict) -> dict:
         for contrast, control in CONTRAST_CONTROLS.items():
             papers = row_subset(data, eligible_papers(data, contrast), low, high)
             result["sets"][set_id][contrast] = conditional_summary(data, papers, control)
-        result["donor_pool_contrast"][set_id] = donor_pool_summary(
-            data, row_subset(data, shared, low, high)
-        )
+        papers = row_subset(data, shared, low, high)
+        result["donor_pool_contrast"][set_id] = donor_pool_summary(data, papers)
+        result["nonidentical_pool_contrast"][set_id] = nonidentical_pool_summary(data, papers)
     return result
 
 
@@ -545,6 +629,28 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
             row["papers"] = ";".join(row["papers"])
             rows.append(row)
 
+    for method, item in summary["methods"].items():
+        for set_id, values in item["nonidentical_pool_contrast"].items():
+            row = {
+                "record_type": "donor_pool_nonidentical",
+                "method": method,
+                "corpus": item["corpus"],
+                "draws": item["draws"],
+                "set": set_id,
+                "contrast": "Bstudy_vs_Bblock",
+                "donor_count_stratum": "nonidentical_pools",
+                "donor_count_field": "",
+                "summary_statistic": "observed_median",
+            }
+            row.update({key: values.get(key) for key in (
+                "n", "papers", "median", "mean", "iqr_lo", "iqr_hi", "min", "max",
+                "positive_n", "negative_n", "zero_n", "positive_fraction",
+                "negative_fraction", "zero_fraction", "zero_tolerance", "unit", "definition",
+                "pool_difference_n", "nonzero_n", "nonzero_median", "nonzero_iqr_lo", "nonzero_iqr_hi",
+            )})
+            row["papers"] = ";".join(row["papers"])
+            rows.append(row)
+
     for method, diagnostic in summary["batch_diagnostics"].items():
         for set_id, metrics in diagnostic["sets"].items():
             for contrast, values in metrics.items():
@@ -623,7 +729,9 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         "median_absolute_per_paper_shift", "maximum_absolute_per_paper_shift",
         "median_signed_per_paper_shift", "delta_log_median_500_minus_100",
         "papers", "mean", "negative_n", "zero_n", "negative_fraction", "zero_fraction",
-        "zero_tolerance", "unit", "definition", "batch_size", "n_batches", "batch_min", "batch_median",
+        "zero_tolerance", "unit", "definition", "pool_difference_n", "nonzero_n",
+        "nonzero_median", "nonzero_iqr_lo", "nonzero_iqr_hi",
+        "batch_size", "n_batches", "batch_min", "batch_median",
         "batch_max", "positive_batches",
     ]
     present = set().union(*(row.keys() for row in rows))
@@ -650,7 +758,7 @@ def main() -> int:
         two_level[contrast] = two_level_log_bootstrap(canonical_data, papers, control, rng)
 
     summary = {
-        "schema_version": 4,
+        "schema_version": 5,
         "derived_from": [f"results/unit_revision_fixed/{name}" for _method, name in SOURCE_SPECS],
         "estimand": {
             "primary": "L_s = log(R_s^A / R_s^Bstudy)",
@@ -711,6 +819,14 @@ def main() -> int:
         },
         "primary_donor_pool_contrast": methods[CANONICAL]["donor_pool_contrast"],
         "full_curated_donor_pool_contrast": methods[FULL_CANONICAL]["donor_pool_contrast"],
+        "primary_nonidentical_pool_contrast": methods[CANONICAL]["nonidentical_pool_contrast"],
+        "full_curated_nonidentical_pool_contrast": methods[FULL_CANONICAL]["nonidentical_pool_contrast"],
+        "primary_full_sign_transitions": build_primary_full_transitions(
+            loaded["convergence_1000.json"], loaded["sensitivity_full_curated_1000.json"]
+        ),
+        "case_diagnostics": build_case_diagnostics(
+            loaded["convergence_1000.json"], loaded["sensitivity_full_curated_1000.json"]
+        ),
         "batch_diagnostics": build_batch_diagnostics(methods, loaded),
     }
 

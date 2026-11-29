@@ -2,7 +2,7 @@
 
 **Manuscript:** *Row-count versus whole-paper controls for repeated binary coverage blocks*
 
-**Release:** `v1.13.1-2026-11-29`.
+**Release:** `v1.13.2-2026-11-29`.
 
 This file maps manuscript items to current code and deposited outputs. Legacy files are identified explicitly and are not current primary evidence.
 
@@ -21,11 +21,11 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 |---|---|---|
 | Figure S1 | Provenance through the 87-paper primary corpus | `code/make_fig_prisma.py`, `data/primary_corpus_summary.json` |
 | Table S1 | Eligibility, exclusions, verification, and coder concordance | `code/build_primary_corpus.py`, `data/corpus_manifest_audit.csv`, `data/primary_corpus_exclusions.csv`, `data/primary_corpus_summary.json` |
-| Table S2/S2b | Fixed designs, primary log and secondary raw contrasts, donor availability, pool sizes, two-level sensitivity, and absolute drift summaries | `code/unit_revision_fixed.py`, `code/summarize_log_contrasts.py`, `code/summarize_absolute_drifts.py`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/absolute_drift_summary.json` |
+| Table S2/S2b | Fixed designs, primary log and secondary raw contrasts, donor availability, pool sizes, two-level sensitivity, absolute drift summaries, and upper-tail eligibility/drifts | `code/unit_revision_fixed.py`, `code/summarize_log_contrasts.py`, `code/summarize_absolute_drifts.py`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/absolute_drift_summary.json` |
 | Table S3 | Bstudy/Bblock balance and donor composition | `code/control_balance_fixed.py`, `results/unit_revision_fixed/control_balance.json` |
 | Table S4 | Fixed-set synthetic benchmarks, including paired log A−Bblock | `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json` |
 | Table S5 | Fixed 3-D PCA, PCoA, and RMS sensitivities, including primary log contrasts | `code/fixed3d_sensitivity.py`, `code/pcoa_fixed.py`, `code/rms_fixed_sensitivity.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
-| Table S6 | Full-curated corpus sensitivity, exact paired donor-pool contrast, sensitivity batch diagnostics, and draw convergence | `results/unit_revision_fixed/sensitivity_full_curated_1000.json`, `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/convergence_100_vs_500.json`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
+| Table S6 | Full-curated corpus sensitivity, exact paired donor-pool contrast, non-identical-pool subset, sensitivity batch diagnostics, and draw convergence | `results/unit_revision_fixed/sensitivity_full_curated_1000.json`, `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/convergence_100_vs_500.json`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
 | Table S7 | Parameter dictionary and scenario-coding rules | `data/parameter_dictionary.csv`, `docs/scenario_coding_rules.md`, `docs/primary_corpus.md` |
 
 ## Current corpus and estimator facts

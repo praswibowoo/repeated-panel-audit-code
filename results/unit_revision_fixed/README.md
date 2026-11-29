@@ -1,6 +1,6 @@
 # Current fixed-evaluation audit outputs
 
-Release: `v1.13.1-2026-11-29`.
+Release: `v1.13.2-2026-11-29`.
 
 Generated from `data/coverage_matrix_primary.csv` unless a file is explicitly
 labeled full-curated. Primary focal claims use single-configuration studies
@@ -48,4 +48,6 @@ Primary and full-curated 2-D PCA use canonical 1,000-draw runs. The 100- and
 baselines. The 3-D, PCoA, and RMS sensitivities remain 100-draw checks with
 reported batch diagnostics. Exact paired donor-pool contrasts use zero tolerance
 `1e-12`; primary signs are 28/16/30 and full-curated signs are 7/37/48
-(positive/negative/zero).
+(positive/negative/zero). Non-identical-pool medians are 0.0166 (primary, n=50)
+and −0.0205 (full-curated, n=64); shared-paper sign transitions and B169/B128/B052
+case diagnostics are deposited in `log_contrast_summary.json`.

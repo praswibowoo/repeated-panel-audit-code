@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-RELEASE = "v1.13.1-2026-11-29"
+RELEASE = "v1.13.2-2026-11-29"
 CANONICAL_METHOD = "primary_2d_pca_1000"
 CANONICAL_DRAWS = 1000
 
@@ -41,7 +41,7 @@ CODE_DOCS = [
     "data/README.md",
     "results/unit_revision_fixed/README.md",
     "RELEASE_UPLOAD.md",
-    "docs/audit/REVISION_2026-11-29_V1.13.1_AUDIT.md",
+    "docs/audit/REVISION_2026-11-29_V1.13.2_AUDIT.md",
 ]
 
 REQUIRED_CANONICAL = [
@@ -61,6 +61,13 @@ REQUIRED_CANONICAL = [
     "blinded human primary coder",
     "ten 10-draw batch",
     "All-paper",
+    "non-identical donor pools",
+    "13 changed from positive to negative",
+    "B169 has seven rows",
+    "Confusion matrix",
+    "Panel F: upper-tail eligibility",
+    "5,000 resamples",
+    "not formal confidence bounds",
     "Spearman $\\rho=0.33$",
     "Spearman correlation 0.70",
     "Spearman $\\rho=0.38$",
@@ -125,7 +132,7 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.13.1"),
+        ("CITATION.cff", "version: 1.13.2"),
         ("README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
         ("results/unit_revision_fixed/README.md", RELEASE),
@@ -182,6 +189,18 @@ def check_canonical_outputs() -> None:
         fail("primary paired donor tolerance counts mismatch")
     if (full_dp["positive_n"], full_dp["negative_n"], full_dp["zero_n"]) != (7, 37, 48):
         fail("full-curated paired donor tolerance counts mismatch")
+    primary_ni = log["primary_nonidentical_pool_contrast"]["all_bstudy_eligible"]
+    full_ni = log["full_curated_nonidentical_pool_contrast"]["all_bstudy_eligible"]
+    if primary_ni["pool_difference_n"] != 50 or full_ni["pool_difference_n"] != 64:
+        fail("non-identical donor-pool counts mismatch")
+    if abs(primary_ni["median"] - 0.016598228815239223) > 1e-12 or abs(full_ni["median"] + 0.02051572877636139) > 1e-12:
+        fail("non-identical donor-pool medians mismatch")
+    transitions = log["primary_full_sign_transitions"]
+    if transitions["transitions"].get("positive_to_negative") != 13 or transitions["transitions"].get("positive_to_zero") != 12:
+        fail("primary-to-full sign transitions mismatch")
+    b169 = log["case_diagnostics"]["B169"]
+    if (b169["primary"]["bstudy_donors"], b169["primary"]["bblock_donors"], b169["full_curated"]["bstudy_donors"], b169["full_curated"]["bblock_donors"]) != (2, 3, 4, 5):
+        fail("B169 donor diagnostics mismatch")
     if set(log.get("batch_diagnostics", {})) != set(log["methods"]):
         fail("batch diagnostics do not cover every method")
 
