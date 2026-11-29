@@ -1,18 +1,28 @@
-# Release record — v1.12.1-2026-11-29
+# Release record — v1.13.0-2026-11-29
 
-Status: corrective release `v1.12.1-2026-11-29` on `revision/q1-scope`.
-The preceding `v1.12.0-2026-11-29` tag remains immutable. No new Zenodo version
-is required because the deposited numeric data files did not change.
+Status: precision-and-interpretation release `v1.13.0-2026-11-29` on
+`revision/q1-scope`. The preceding `v1.12.1-2026-11-29` tag remains immutable.
+No Zenodo version is required because the deposited numeric data files did not
+change.
 
 ## Corrections
 
-- Canonical 1,000-draw correlations replace stale 100-draw values in the manuscript.
-- `log_contrast_summary.csv` records canonical method/draw provenance and all three draw-count comparisons.
-- `control_balance.json` is regenerated from `convergence_1000.json`.
-- Current-output documentation identifies `convergence_1000.json` as canonical and `common_contrast.json` as the 100-draw baseline.
-- The release checker supports isolated code clones and optional two-repository manuscript checks.
-- Package verification checks SHA256SUMS, canonical design/raw values, CSV provenance, control-balance source, and strata provenance.
-- Figure metadata, SI raw-panel wording, floating-point tolerance wording, and negative-zero reporting are corrected.
+- Full-curated 2-D PCA now uses a canonical 1,000-draw run; the 100-draw file is
+  retained as a convergence baseline.
+- Exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` is reported for
+  primary and full-curated corpora. Its median is zero in both; manuscript
+  language no longer calls the ordering of separate medians a median reversal.
+- 100-draw 3-D, PCoA, RMS, and full-curated sensitivity batch diagnostics are
+  deposited in `log_contrast_summary.json/.csv`.
+- Section 2.2 states the exact multiplicative meaning of `exp(L_ABstudy)` and
+  the mechanical coupling of exhaustive within-stratum donor pools.
+- Binary-PCA double-zero geometry, a concrete B004 repeated-row example, and
+  fallback guidance for multi-configuration-heavy corpora are added.
+- Revision-artifact prose is smoothed; B052 is correctly assigned to the 6–10-row
+  stratum; coder roles are identified; Figure 1b uses `log`; Table S5 is
+  reorganized into primary-log and secondary-raw panels.
+- Figure S1 caption explicitly places the seven API page-overlap records within
+  the duplicate-removal count.
 
 ## Verification sequence
 
@@ -20,6 +30,7 @@ is required because the deposited numeric data files did not change.
 python3 code/build_primary_corpus.py
 python3 code/audit_correction_impact.py
 python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
+python3 code/unit_revision_fixed.py --draws 1000 --matrix data/coverage_matrix.csv --out results/unit_revision_fixed/sensitivity_full_curated_1000.json
 python3 code/unit_revision_fixed.py --draws 100
 python3 code/unit_revision_fixed.py --draws 500 --out results/unit_revision_fixed/convergence_500.json
 python3 code/fixed3d_sensitivity.py
@@ -40,17 +51,18 @@ python3 code/verify_package.py
 shasum -a 256 -c SHA256SUMS
 ```
 
-The 1,000-draw primary run is canonical. The 100- and 500-draw runs are
-convergence checks. Metric and full-curated sensitivities remain 100-draw checks.
+Primary and full-curated 2-D PCA use 1,000 canonical draws. Primary 100/500 and
+full-curated 100 draws are convergence baselines. The 3-D, PCoA, and RMS
+sensitivities remain 100-draw checks with batch diagnostics.
 
 ## Release actions
 
 ```bash
 git add -A
-git commit -m "Release v1.12.1-2026-11-29: canonical provenance and manuscript consistency corrections"
-git tag -a v1.12.1-2026-11-29 -m "Canonical provenance and manuscript consistency corrections"
+git commit -m "Release v1.13.0-2026-11-29: full-curated precision and donor-pool interpretation"
+git tag -a v1.13.0-2026-11-29 -m "Full-curated precision and donor-pool interpretation"
 git push origin revision/q1-scope
-git push origin v1.12.1-2026-11-29
+git push origin v1.13.0-2026-11-29
 ```
 
 The manuscript data-availability link points to this immutable code-release

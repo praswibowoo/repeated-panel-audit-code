@@ -172,6 +172,7 @@ FIXED_FILES = [
     "absolute_drift_summary.json",
     "absolute_drift_summary.csv",
     "sensitivity_full_curated.json",
+    "sensitivity_full_curated_1000.json",
     "convergence_500.json",
     "convergence_1000.json",
     "convergence_100_vs_500.json",
@@ -565,6 +566,7 @@ def main() -> int:
     }
     fixed = json.load(open(fixed_path, encoding="utf-8"))
     canonical = json.load(open(os.path.join(fixed_dir, "convergence_1000.json"), encoding="utf-8"))
+    full1000 = json.load(open(os.path.join(fixed_dir, "sensitivity_full_curated_1000.json"), encoding="utf-8"))
     check("100-draw baseline draws", fixed["design"]["draws"], 100, 0)
     check("canonical draws", canonical["design"]["draws"], 1000, 0)
     check("canonical dimensions", canonical["design"]["dimensions"], 2, 0)
@@ -624,7 +626,7 @@ def main() -> int:
         failures.append("fixed ABstudy per-study log values missing")
 
     derived = json.load(open(os.path.join(fixed_dir, "log_contrast_summary.json"), encoding="utf-8"))
-    check("derived log schema", derived["schema_version"], 2)
+    check("derived log schema", derived["schema_version"], 3)
     check("derived canonical method", derived["canonical_method"], "primary_2d_pca_1000")
     check("derived canonical draws", derived["canonical_draws"], 1000, 0)
     primary_log = derived["methods"]["primary_2d_pca_1000"]["sets"]
@@ -642,15 +644,41 @@ def main() -> int:
     check("derived 500-vs-1000 log delta", derived["primary_100_vs_500"]["comparison"]["500_vs_1000"]["sets"]["all_bstudy_eligible"]["ABstudy"]["delta_log_median"], -0.005183276190376396, 1e-12)
     check("derived conditional positive unit", primary_log["all_bstudy_eligible"]["ABstudy"]["positive_unit"], "papers")
     check("derived two-level positive unit", derived["primary_two_level_log"]["ABstudy"]["positive_unit"], "bootstrap_replicates")
-    full_log = derived["methods"]["full_curated_2d_pca"]["sets"]["all_bstudy_eligible"]
-    check("derived full shared Bstudy log", full_log["ABstudy"]["log_median"], 0.20651932511593485, 1e-12)
-    check("derived full shared Bblock log", full_log["ABblock"]["log_median"], 0.2274411575348497, 1e-12)
+    full_log = derived["methods"]["full_curated_2d_pca_1000"]["sets"]["all_bstudy_eligible"]
+    check("derived full canonical method", derived["full_curated_canonical_method"], "full_curated_2d_pca_1000")
+    check("derived full canonical draws", derived["full_curated_canonical_draws"], 1000, 0)
+    full_papers = sorted(set(full1000["per_paper"]["Bstudy"]) & set(full1000["per_paper"]["Bblock"]))
+    full_study_values = [
+        np.log(full1000["per_paper"]["A"][p] / full1000["per_paper"]["Bstudy"][p])
+        for p in full_papers
+    ]
+    full_block_values = [
+        np.log(full1000["per_paper"]["A"][p] / full1000["per_paper"]["Bblock"][p])
+        for p in full_papers
+    ]
+    check("derived full shared Bstudy log", full_log["ABstudy"]["log_median"], float(np.median(full_study_values)), 1e-12)
+    check("derived full shared Bblock log", full_log["ABblock"]["log_median"], float(np.median(full_block_values)), 1e-12)
+    primary_dp = derived["primary_donor_pool_contrast"]["all_bstudy_eligible"]
+    full_dp = derived["full_curated_donor_pool_contrast"]["all_bstudy_eligible"]
+    full_dp_values = [
+        np.log(full1000["per_paper"]["Bblock"][p] / full1000["per_paper"]["Bstudy"][p])
+        for p in full_papers
+    ]
+    check("primary paired donor median", primary_dp["median"], 0.0, 1e-12)
+    check("full paired donor median", full_dp["median"], 0.0, 1e-12)
+    check("primary paired donor mean", primary_dp["mean"], 0.052243115578528024, 1e-12)
+    check("full paired donor mean", full_dp["mean"], float(np.mean(full_dp_values)), 1e-12)
+    check("batch diagnostics methods", set(derived["batch_diagnostics"]), set(derived["methods"]))
     for key, want in {
         "ABSTUDY_LOG_ALL": "0.1687",
         "ABBLOCK_LOG_ALL": "0.0870",
         "ABSTUDY_LOG_BLOCK_6_10": "0.7596",
-        "FULL_SHARED_ABSTUDY_LOG": "0.2065",
-        "FULL_SHARED_ABBLOCK_LOG": "0.2274",
+        "FULL_SHARED_ABSTUDY_LOG": "0.1820",
+        "FULL_SHARED_ABBLOCK_LOG": "0.2021",
+        "PRIMARY_DONOR_POOL_PAIRED_MEDIAN": "0.0000",
+        "PRIMARY_DONOR_POOL_PAIRED_MEAN": "0.0522",
+        "FULL_DONOR_POOL_PAIRED_MEDIAN": "0.0000",
+        "FULL_DONOR_POOL_PAIRED_MEAN": "0.0082",
         "ABSTUDY_LOG_TWO_LEVEL": "0.1710",
         "ABBLOCK_LOG_TWO_LEVEL": "0.0819",
     }.items():
@@ -664,6 +692,20 @@ def main() -> int:
                 f"CSV canonical provenance {row['record_type']} {row['set']} {row['contrast']}",
                 (row["method"], int(row["draws"])),
                 ("primary_2d_pca_1000", 1000),
+            )
+        if row["record_type"] == "donor_pool_paired" and row["method"] in {
+            "primary_2d_pca_1000", "full_curated_2d_pca_1000"
+        }:
+            check(
+                f"CSV donor-pool provenance {row['method']} {row['set']}",
+                int(row["draws"]),
+                1000,
+            )
+        if row["record_type"] == "batch_diagnostic":
+            check(
+                f"CSV batch count {row['method']} {row['set']} {row['contrast']}",
+                int(row["n_batches"]) > 0,
+                True,
             )
         if row["n"] == "0":
             check(
@@ -679,6 +721,11 @@ def main() -> int:
         "CSV convergence labels",
         convergence_labels,
         {"100_vs_500", "100_vs_1000", "500_vs_1000"},
+    )
+    check(
+        "CSV full-curated convergence rows",
+        sum(1 for row in log_csv if row["record_type"] == "convergence" and row["corpus"] == "full_curated"),
+        12,
     )
     strata_csv = pd.read_csv(os.path.join(fixed_dir, "strata_sensitivity.csv"))
     for column in ("source", "draws", "dimensions", "drift_summary"):
@@ -706,7 +753,10 @@ def main() -> int:
         obj = json.load(open(os.path.join(fixed_dir, filename), encoding="utf-8"))
         verify_fixed_audit(name, obj, expected_primary)
     full = json.load(open(os.path.join(fixed_dir, "sensitivity_full_curated.json"), encoding="utf-8"))
-    verify_fixed_audit("full_curated", full, expected_full)
+    verify_fixed_audit("full_curated_100", full, expected_full)
+    verify_fixed_audit("full_curated_1000", full1000, expected_full)
+    check("full-curated 100 draws", full["design"]["draws"], 100, 0)
+    check("full-curated canonical draws", full1000["design"]["draws"], 1000, 0)
 
     sim_fixed = json.load(open(os.path.join(POST, "simulation_fixed.json"), encoding="utf-8"))
     check("fixed synthetic corpora", sim_fixed["design"]["replicates"], 100)

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-RELEASE = "v1.12.1-2026-11-29"
+RELEASE = "v1.13.0-2026-11-29"
 CANONICAL_METHOD = "primary_2d_pca_1000"
 CANONICAL_DRAWS = 1000
 
@@ -41,7 +41,7 @@ CODE_DOCS = [
     "data/README.md",
     "results/unit_revision_fixed/README.md",
     "RELEASE_UPLOAD.md",
-    "docs/audit/REVISION_2026-11-29_V1.12.1_AUDIT.md",
+    "docs/audit/REVISION_2026-11-29_V1.13_AUDIT.md",
 ]
 
 REQUIRED_CANONICAL = [
@@ -49,10 +49,13 @@ REQUIRED_CANONICAL = [
     "median was 0.17",
     "0.76 (0.74",
     "1.85",
-    "0.69",
-    "1.06",
+    "0.66 in the full-curated corpus",
+    "ranged from 1.04 to 1.75",
     "0.466",
     "Table S2b",
+    "median zero in both corpora",
+    "Panel G: sensitivity batch diagnostics",
+    "canonical 1,000-draw full-curated",
     "Spearman $\\rho=0.33$",
     "Spearman correlation 0.70",
     "Spearman $\\rho=0.38$",
@@ -73,6 +76,11 @@ STALE_PATTERNS = [
     r"Spearman correlation 0\.71",
     r"Spearman \$\\rho=0\.37\$",
     r"\$\\rho=0\.67\$",
+    r"raw A\$-\$Bstudy and A\$-\$Bblock medians were 0\.17 and 0\.24",
+    r"log medians were 0\.21 and 0\.23",
+    r"direction reversed",
+    r"full-curated direction reversal",
+    r"0\.69 in the full-curated",
 ]
 
 CODE_STALE_PATTERNS = [
@@ -109,7 +117,7 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.12.1"),
+        ("CITATION.cff", "version: 1.13.0"),
         ("README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
         ("results/unit_revision_fixed/README.md", RELEASE),
@@ -125,12 +133,13 @@ def check_release_identity() -> None:
 def check_canonical_outputs() -> None:
     fixed = ROOT / "results" / "unit_revision_fixed"
     canonical = fixed / "convergence_1000.json"
+    full_canonical = fixed / "sensitivity_full_curated_1000.json"
     summary = fixed / "log_contrast_summary.json"
     summary_csv = fixed / "log_contrast_summary.csv"
     balance = fixed / "control_balance.json"
     absolute = fixed / "absolute_drift_summary.json"
     simulation = ROOT / "results" / "post_audit" / "simulation_fixed.json"
-    for path in (canonical, summary, summary_csv, balance, absolute, simulation):
+    for path in (canonical, full_canonical, summary, summary_csv, balance, absolute, simulation):
         if not path.exists():
             fail(f"missing canonical output {path.relative_to(ROOT)}")
     if failures:
@@ -141,6 +150,11 @@ def check_canonical_outputs() -> None:
         fail("canonical convergence file is not 1,000 draws")
     if data["design"].get("dimensions") != 2:
         fail("canonical convergence file is not two-dimensional")
+    full_data = json.loads(full_canonical.read_text(encoding="utf-8"))
+    if full_data["design"]["draws"] != CANONICAL_DRAWS:
+        fail("full-curated canonical file is not 1,000 draws")
+    if full_data["design"]["corpus"] != "full_curated":
+        fail("full-curated canonical corpus identity mismatch")
 
     log = json.loads(summary.read_text(encoding="utf-8"))
     primary = log["methods"][CANONICAL_METHOD]["sets"]["all_bstudy_eligible"]["ABstudy"]
@@ -148,6 +162,14 @@ def check_canonical_outputs() -> None:
         fail(f"canonical log median mismatch: {primary['log_median']}")
     if log.get("canonical_method") != CANONICAL_METHOD or log.get("canonical_draws") != CANONICAL_DRAWS:
         fail("log summary canonical metadata mismatch")
+    if log.get("full_curated_canonical_method") != "full_curated_2d_pca_1000" or log.get("full_curated_canonical_draws") != CANONICAL_DRAWS:
+        fail("full-curated log summary canonical metadata mismatch")
+    if abs(log["primary_donor_pool_contrast"]["all_bstudy_eligible"]["median"]) > 1e-12:
+        fail("primary exact paired donor contrast median is not zero")
+    if abs(log["full_curated_donor_pool_contrast"]["all_bstudy_eligible"]["median"]) > 1e-12:
+        fail("full-curated exact paired donor contrast median is not zero")
+    if set(log.get("batch_diagnostics", {})) != set(log["methods"]):
+        fail("batch diagnostics do not cover every method")
 
     with summary_csv.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
@@ -162,6 +184,13 @@ def check_canonical_outputs() -> None:
                 f"{row['record_type']} {row['set']} {row['contrast']} "
                 f"{row['method']} draws={row['draws']}"
             )
+        if row["record_type"] == "donor_pool_paired" and row["method"] in {
+            CANONICAL_METHOD, "full_curated_2d_pca_1000"
+        }:
+            if int(row["draws"]) != CANONICAL_DRAWS:
+                fail("CSV exact donor-pool contrast has wrong draw provenance")
+        if row["record_type"] == "batch_diagnostic" and int(row["n_batches"]) <= 0:
+            fail("CSV batch diagnostic has no batches")
         if row["n"] == "0" and row.get("n_boot") not in {"", "0"}:
             fail("empty CSV group claims bootstrap replicates")
     labels = {
@@ -259,8 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     suffix = "" if manuscript_checked else "; manuscript checks skipped (standalone code clone)"
     print(
-        "PASS — release identity, canonical 1,000-draw outputs, CSV provenance, "
-        "control balance, code docs, and whitelisted convergence mentions consistent"
+        "PASS — release identity, primary/full-curated canonical outputs, exact donor-pool "
+        "contrasts, CSV/batch provenance, control balance, code docs, and whitelisted "
+        "convergence mentions consistent"
         + suffix
     )
     return 0

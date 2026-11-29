@@ -74,9 +74,10 @@ These files are under `results/unit_revision_fixed/` in this package:
 | `pcoa_contrast.json` | Current fixed-set two-dimensional Jaccard PCoA sensitivity. |
 | `rms_sensitivity.json` | Current fixed-set PCA sensitivity using RMS event drift. |
 | `control_balance.json` | Current Bstudy/Bblock balance, donor composition, and missing-donor studies. |
-| `sensitivity_full_curated.json` | Current estimator applied to the full 117-paper curated sensitivity corpus. |
+| `sensitivity_full_curated_1000.json` | Canonical 1,000-draw full-curated 117-paper sensitivity. |
+| `sensitivity_full_curated.json` | 100-draw full-curated convergence baseline. |
 | `convergence_1000.json` | Canonical 1,000-draw primary run. |
-| `log_contrast_summary.json` | Derived co-primary log control ratios, conditional/two-level bootstrap ranges, donor-count strata, full shared set, and 100/500/1,000 log comparisons. |
+| `log_contrast_summary.json` | Derived primary log control ratios, conditional/two-level ranges, exact paired donor-pool contrasts, batch diagnostics, full shared set, and draw-count comparisons. |
 | `log_contrast_summary.csv` | Flat export of the derived log-contrast summaries. |
 | `absolute_drift_summary.json` | Absolute focal-block and control median drifts by design and stratum. |
 | `absolute_drift_summary.csv` | Flat absolute-drift summary. |

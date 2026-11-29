@@ -212,10 +212,24 @@ def main() -> None:
         vals.update(log_parts(f3_all["ABstudy"], "F3_ABSTUDY_LOG"))
         vals.update(log_parts(f3_all["ABblock"], "F3_ABBLOCK_LOG"))
 
-    full_shared = log_methods["full_curated_2d_pca"]["sets"]["all_bstudy_eligible"]
+    full_shared = log_methods["full_curated_2d_pca_1000"]["sets"]["all_bstudy_eligible"]
     vals.update(log_parts(full_shared["ABstudy"], "FULL_SHARED_ABSTUDY_LOG"))
     vals.update(log_parts(full_shared["ABblock"], "FULL_SHARED_ABBLOCK_LOG"))
     vals["FULL_SHARED_N"] = str(full_shared["ABstudy"]["n"])
+
+    for method, prefix in (
+        (canonical_method, "PRIMARY_DONOR_POOL"),
+        ("full_curated_2d_pca_1000", "FULL_DONOR_POOL"),
+    ):
+        dp = log_methods[method]["donor_pool_contrast"]["all_bstudy_eligible"]
+        vals[f"{prefix}_PAIRED_MEDIAN"] = f"{dp['median']:.4f}"
+        vals[f"{prefix}_PAIRED_MEAN"] = f"{dp['mean']:.4f}"
+        vals[f"{prefix}_PAIRED_IQR_LO"] = f"{dp['iqr_lo']:.4f}"
+        vals[f"{prefix}_PAIRED_IQR_HI"] = f"{dp['iqr_hi']:.4f}"
+        vals[f"{prefix}_PAIRED_POSITIVE_N"] = str(dp["positive_n"])
+        vals[f"{prefix}_PAIRED_NEGATIVE_N"] = str(dp["negative_n"])
+        vals[f"{prefix}_PAIRED_ZERO_N"] = str(dp["zero_n"])
+        vals[f"{prefix}_PAIRED_N"] = str(dp["n"])
 
     for contrast, prefix in (("ABstudy", "ABSTUDY"), ("ABblock", "ABBLOCK")):
         vals.update(log_parts(log_summary["primary_two_level_log"][contrast], f"{prefix}_LOG_TWO_LEVEL"))

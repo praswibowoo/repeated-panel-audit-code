@@ -23,11 +23,13 @@ SOURCE_SPECS = [
     ("primary_3d_pca", "fixed3d_contrast.json"),
     ("primary_jaccard_pcoa", "pcoa_contrast.json"),
     ("primary_rms", "rms_sensitivity.json"),
-    ("full_curated_2d_pca", "sensitivity_full_curated.json"),
+    ("full_curated_2d_pca_100", "sensitivity_full_curated.json"),
+    ("full_curated_2d_pca_1000", "sensitivity_full_curated_1000.json"),
     ("primary_2d_pca_500", "convergence_500.json"),
     ("primary_2d_pca_1000", "convergence_1000.json"),
 ]
 CANONICAL = "primary_2d_pca_1000"
+FULL_CANONICAL = "full_curated_2d_pca_1000"
 CONTRAST_CONTROLS = {"ABstudy": "Bstudy", "ABblock": "Bblock"}
 ROW_SETS = [
     ("all_bstudy_eligible", "All Bstudy-eligible papers", None, None),
@@ -75,11 +77,109 @@ def paired_values(data: dict, papers: list[str], control: str) -> tuple[np.ndarr
     return ratios_a - ratios_b, np.log(ratios_a / ratios_b)
 
 
+def donor_pool_summary(data: dict, papers: list[str]) -> dict:
+    """Exact paired log(m_Bstudy / m_Bblock), free of Design A draws."""
+    if not papers:
+        return {
+            "n": 0, "papers": [], "median": None, "mean": None,
+            "iqr_lo": None, "iqr_hi": None, "min": None, "max": None,
+            "positive_n": 0, "negative_n": 0, "zero_n": 0,
+            "positive_fraction": None, "negative_fraction": None,
+            "zero_fraction": None, "unit": "papers",
+            "definition": "log(m_Bstudy / m_Bblock)",
+        }
+    # R_Bblock / R_Bstudy = m_Bstudy / m_Bblock because the focal numerator is shared.
+    values = np.asarray([
+        np.log(data["per_paper"]["Bblock"][p] / data["per_paper"]["Bstudy"][p])
+        for p in papers
+    ], dtype=float)
+    q = np.quantile(values, [0.25, 0.5, 0.75])
+    clean = lambda x: 0.0 if abs(float(x)) < 1e-12 else float(x)
+    return {
+        "n": int(len(papers)),
+        "papers": list(papers),
+        "median": clean(q[1]),
+        "mean": clean(np.mean(values)),
+        "iqr_lo": clean(q[0]),
+        "iqr_hi": clean(q[2]),
+        "min": clean(np.min(values)),
+        "max": clean(np.max(values)),
+        "positive_n": int(np.sum(values > 0)),
+        "negative_n": int(np.sum(values < 0)),
+        "zero_n": int(np.sum(values == 0)),
+        "positive_fraction": float(np.mean(values > 0)),
+        "negative_fraction": float(np.mean(values < 0)),
+        "zero_fraction": float(np.mean(values == 0)),
+        "unit": "papers",
+        "definition": "log(m_Bstudy / m_Bblock)",
+    }
+
+
+def batch_summary(data: dict, papers: list[str], control: str, batch_size: int) -> dict:
+    """Distribution of per-batch median log contrasts from stored A draws."""
+    if not papers:
+        return {"n": 0, "batch_size": batch_size, "n_batches": 0, "batch_medians": []}
+    draws = int(data["design"]["draws"])
+    if draws % batch_size:
+        raise ValueError(f"draws {draws} not divisible by batch size {batch_size}")
+    batch_medians = []
+    for start in range(0, draws, batch_size):
+        values = []
+        for p in papers:
+            sampled_a = float(np.median(np.asarray(
+                data["per_paper_draws"]["A"][p][start:start + batch_size], dtype=float
+            )))
+            values.append(float(np.log(sampled_a / data["per_paper"][control][p])))
+        batch_medians.append(float(np.median(values)))
+    return {
+        "n": int(len(papers)),
+        "batch_size": int(batch_size),
+        "n_batches": int(len(batch_medians)),
+        "batch_medians": batch_medians,
+        "min": float(np.min(batch_medians)),
+        "max": float(np.max(batch_medians)),
+        "median": float(np.median(batch_medians)),
+        "positive_batches": int(np.sum(np.asarray(batch_medians) > 0)),
+    }
+
+
+def batch_gap_summary(data: dict, papers: list[str], batch_size: int) -> dict:
+    """Batch distribution of median(L_ABstudy) - median(L_ABblock)."""
+    if not papers:
+        return {"n": 0, "batch_size": batch_size, "n_batches": 0, "batch_gaps": []}
+    draws = int(data["design"]["draws"])
+    if draws % batch_size:
+        raise ValueError(f"draws {draws} not divisible by batch size {batch_size}")
+    gaps = []
+    for start in range(0, draws, batch_size):
+        a_medians = {
+            p: float(np.median(np.asarray(
+                data["per_paper_draws"]["A"][p][start:start + batch_size], dtype=float
+            )))
+            for p in papers
+        }
+        l_study = [np.log(a_medians[p] / data["per_paper"]["Bstudy"][p]) for p in papers]
+        l_block = [np.log(a_medians[p] / data["per_paper"]["Bblock"][p]) for p in papers]
+        gaps.append(float(np.median(l_study) - np.median(l_block)))
+    return {
+        "n": int(len(papers)),
+        "batch_size": int(batch_size),
+        "n_batches": int(len(gaps)),
+        "batch_gaps": gaps,
+        "min": float(np.min(gaps)),
+        "max": float(np.max(gaps)),
+        "median": float(np.median(gaps)),
+        "positive_batches": int(np.sum(np.asarray(gaps) > 0)),
+    }
+
+
 def empty_summary(papers: list[str] | None = None) -> dict:
     return {
         "n": 0,
         "papers": papers or [],
         "raw_median": None,
+        "raw_bootstrap_lo": None,
+        "raw_bootstrap_hi": None,
         "raw_iqr_lo": None,
         "raw_iqr_hi": None,
         "log_median": None,
@@ -108,10 +208,13 @@ def conditional_summary(data: dict, papers: list[str], control: str) -> dict:
         0, len(log_values), size=(CONDITIONAL_BOOTSTRAPS, len(log_values))
     )
     boot = np.median(log_values[indices], axis=1)
+    raw_boot = np.median(raw[indices], axis=1)
     return {
         "n": int(len(papers)),
         "papers": list(papers),
         "raw_median": float(np.median(raw)),
+        "raw_bootstrap_lo": float(np.quantile(raw_boot, 0.025)),
+        "raw_bootstrap_hi": float(np.quantile(raw_boot, 0.975)),
         "raw_iqr_lo": float(np.quantile(raw, 0.25)),
         "raw_iqr_hi": float(np.quantile(raw, 0.75)),
         "log_median": float(np.median(log_values)),
@@ -204,12 +307,17 @@ def build_method(method: str, filename: str, data: dict) -> dict:
         "n_shared_bstudy_bblock": len(eligible_papers(data, "ABblock")),
         "per_paper_log": per_paper_log,
         "sets": {},
+        "donor_pool_contrast": {},
     }
+    shared = eligible_papers(data, "ABblock")
     for set_id, _label, low, high in ROW_SETS:
         result["sets"][set_id] = {}
         for contrast, control in CONTRAST_CONTROLS.items():
             papers = row_subset(data, eligible_papers(data, contrast), low, high)
             result["sets"][set_id][contrast] = conditional_summary(data, papers, control)
+        result["donor_pool_contrast"][set_id] = donor_pool_summary(
+            data, row_subset(data, shared, low, high)
+        )
     return result
 
 
@@ -325,9 +433,33 @@ def build_convergence(methods: dict) -> dict:
     }
 
 
+def build_batch_diagnostics(methods: dict, loaded: dict) -> dict:
+    result = {}
+    for method, item in methods.items():
+        data = loaded[Path(item["source"]).name]
+        draws = int(item["draws"])
+        batch_size = 100 if draws in {500, 1000} else 10
+        shared = eligible_papers(data, "ABblock")
+        result[method] = {
+            "source": item["source"],
+            "draws": draws,
+            "sets": {},
+        }
+        for set_id in ("all_bstudy_eligible", "rows_6_10"):
+            low, high = (None, None) if set_id == "all_bstudy_eligible" else (6, 10)
+            study_papers = row_subset(data, eligible_papers(data, "ABstudy"), low, high)
+            shared_papers = row_subset(data, shared, low, high)
+            result[method]["sets"][set_id] = {
+                "ABstudy": batch_summary(data, study_papers, "Bstudy", batch_size),
+                "ABblock": batch_summary(data, shared_papers, "Bblock", batch_size),
+                "separate_median_gap": batch_gap_summary(data, shared_papers, batch_size),
+            }
+    return result
+
+
 def flatten_summary(summary: dict) -> dict:
     keys = (
-        "n", "raw_median", "raw_iqr_lo", "raw_iqr_hi", "log_median",
+        "n", "raw_median", "raw_bootstrap_lo", "raw_bootstrap_hi", "raw_iqr_lo", "raw_iqr_hi", "log_median",
         "log_bootstrap_lo", "log_bootstrap_hi", "log_iqr_lo", "log_iqr_hi",
         "log_min", "log_max", "positive_n", "positive_fraction",
         "positive_unit", "iqr_unit", "n_boot", "seed", "resamples_control_drifts",
@@ -387,49 +519,96 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         row.update(flatten_summary(values))
         rows.append(row)
 
-    comparisons = summary["primary_100_vs_500"]["comparison"]
-    for comparison_label, comparison in comparisons.items():
-        if comparison_label in {"canonical", "canonical_draws"}:
-            continue
-        for set_id, contrasts in comparison["sets"].items():
-            for contrast, values in contrasts.items():
+    for method, item in summary["methods"].items():
+        for set_id, values in item["donor_pool_contrast"].items():
+            row = {
+                "record_type": "donor_pool_paired",
+                "method": method,
+                "corpus": item["corpus"],
+                "draws": item["draws"],
+                "set": set_id,
+                "contrast": "Bstudy_vs_Bblock",
+                "donor_count_stratum": "",
+                "donor_count_field": "",
+                "summary_statistic": "observed_median",
+            }
+            row.update({key: values.get(key) for key in (
+                "n", "papers", "median", "mean", "iqr_lo", "iqr_hi", "min", "max",
+                "positive_n", "negative_n", "zero_n", "positive_fraction",
+                "negative_fraction", "zero_fraction", "unit", "definition",
+            )})
+            row["papers"] = ";".join(row["papers"])
+            rows.append(row)
+
+    for method, diagnostic in summary["batch_diagnostics"].items():
+        for set_id, metrics in diagnostic["sets"].items():
+            for contrast, values in metrics.items():
                 rows.append({
-                    "record_type": "convergence",
-                    "method": "primary_2d_pca",
-                    "corpus": "primary",
-                    "draws": values["base_draws"],
+                    "record_type": "batch_diagnostic",
+                    "method": method,
+                    "corpus": summary["methods"][method]["corpus"],
+                    "draws": diagnostic["draws"],
                     "set": set_id,
                     "contrast": contrast,
                     "donor_count_stratum": "",
                     "donor_count_field": "",
-                    "summary_statistic": "observed_median_comparison",
+                    "summary_statistic": "batch_median_distribution",
                     "n": values["n"],
-                    "log_median": values["log_median_base"],
-                    "positive_n": values["positive_n_base"],
-                    "positive_fraction": (
-                        values["positive_n_base"] / values["n"] if values["n"] else None
-                    ),
-                    "comparison_label": comparison_label,
-                    "comparison_draws": values["extended_draws"],
-                    "comparison_n": values["n"],
-                    "comparison_log_median": values["log_median_extended"],
-                    "comparison_positive_n": values["positive_n_extended"],
-                    "comparison_positive_fraction": (
-                        values["positive_n_extended"] / values["n"] if values["n"] else None
-                    ),
-                    "delta_log_median": values["delta_log_median"],
-                    "median_absolute_per_paper_shift": values["median_absolute_per_paper_shift"],
-                    "maximum_absolute_per_paper_shift": values["maximum_absolute_per_paper_shift"],
-                    "median_signed_per_paper_shift": values["median_signed_per_paper_shift"],
-                    "delta_log_median_500_minus_100": (
-                        values["delta_log_median"] if comparison_label == "100_vs_500" else None
-                    ),
+                    "batch_size": values["batch_size"],
+                    "n_batches": values["n_batches"],
+                    "batch_min": values.get("min"),
+                    "batch_median": values.get("median"),
+                    "batch_max": values.get("max"),
+                    "positive_batches": values.get("positive_batches"),
                 })
+
+    comparison_groups = [
+        ("primary", "primary_2d_pca", summary["primary_100_vs_500"]["comparison"]),
+        ("full_curated", "full_curated_2d_pca", summary["full_curated_100_vs_1000"]["comparison"]),
+    ]
+    for corpus, method, comparisons in comparison_groups:
+        for comparison_label, comparison in comparisons.items():
+            if comparison_label in {"canonical", "canonical_draws"}:
+                continue
+            for set_id, contrasts in comparison["sets"].items():
+                for contrast, values in contrasts.items():
+                    rows.append({
+                        "record_type": "convergence",
+                        "method": method,
+                        "corpus": corpus,
+                        "draws": values["base_draws"],
+                        "set": set_id,
+                        "contrast": contrast,
+                        "donor_count_stratum": "",
+                        "donor_count_field": "",
+                        "summary_statistic": "observed_median_comparison",
+                        "n": values["n"],
+                        "log_median": values["log_median_base"],
+                        "positive_n": values["positive_n_base"],
+                        "positive_fraction": (
+                            values["positive_n_base"] / values["n"] if values["n"] else None
+                        ),
+                        "comparison_label": comparison_label,
+                        "comparison_draws": values["extended_draws"],
+                        "comparison_n": values["n"],
+                        "comparison_log_median": values["log_median_extended"],
+                        "comparison_positive_n": values["positive_n_extended"],
+                        "comparison_positive_fraction": (
+                            values["positive_n_extended"] / values["n"] if values["n"] else None
+                        ),
+                        "delta_log_median": values["delta_log_median"],
+                        "median_absolute_per_paper_shift": values["median_absolute_per_paper_shift"],
+                        "maximum_absolute_per_paper_shift": values["maximum_absolute_per_paper_shift"],
+                        "median_signed_per_paper_shift": values["median_signed_per_paper_shift"],
+                        "delta_log_median_500_minus_100": (
+                            values["delta_log_median"] if comparison_label == "100_vs_500" else None
+                        ),
+                    })
 
     preferred = [
         "record_type", "method", "corpus", "draws", "set", "contrast",
         "donor_count_stratum", "donor_count_field", "summary_statistic", "n",
-        "raw_median", "raw_iqr_lo", "raw_iqr_hi", "log_median",
+        "raw_median", "raw_bootstrap_lo", "raw_bootstrap_hi", "raw_iqr_lo", "raw_iqr_hi", "log_median",
         "log_bootstrap_lo", "log_bootstrap_hi", "log_iqr_lo", "log_iqr_hi",
         "log_min", "log_max", "positive_n", "positive_fraction",
         "positive_unit", "iqr_unit", "n_boot", "seed", "resamples_control_drifts",
@@ -438,6 +617,9 @@ def csv_rows(summary: dict) -> tuple[list[dict], list[str]]:
         "comparison_positive_fraction", "delta_log_median",
         "median_absolute_per_paper_shift", "maximum_absolute_per_paper_shift",
         "median_signed_per_paper_shift", "delta_log_median_500_minus_100",
+        "papers", "mean", "negative_n", "zero_n", "negative_fraction", "zero_fraction",
+        "unit", "definition", "batch_size", "n_batches", "batch_min", "batch_median",
+        "batch_max", "positive_batches",
     ]
     present = set().union(*(row.keys() for row in rows))
     fields = [key for key in preferred if key in present]
@@ -463,7 +645,7 @@ def main() -> int:
         two_level[contrast] = two_level_log_bootstrap(canonical_data, papers, control, rng)
 
     summary = {
-        "schema_version": 2,
+        "schema_version": 3,
         "derived_from": [f"results/unit_revision_fixed/{name}" for _method, name in SOURCE_SPECS],
         "estimand": {
             "primary": "L_s = log(R_s^A / R_s^Bstudy)",
@@ -504,10 +686,27 @@ def main() -> int:
         "canonical_method": CANONICAL,
         "canonical_source": methods[CANONICAL]["source"],
         "canonical_draws": methods[CANONICAL]["draws"],
+        "full_curated_canonical_method": FULL_CANONICAL,
+        "full_curated_canonical_source": methods[FULL_CANONICAL]["source"],
+        "full_curated_canonical_draws": methods[FULL_CANONICAL]["draws"],
         "methods": methods,
         "primary_donor_count": build_donor_strata(canonical_data, methods),
         "primary_two_level_log": two_level,
         "primary_100_vs_500": build_convergence(methods),
+        "full_curated_100_vs_1000": {
+            "base_source": methods["full_curated_2d_pca_100"]["source"],
+            "extended_source": methods[FULL_CANONICAL]["source"],
+            "comparison": {
+                "100_vs_1000": compare_draw_counts(
+                    methods["full_curated_2d_pca_100"], methods[FULL_CANONICAL]
+                ),
+                "canonical": FULL_CANONICAL,
+                "canonical_draws": methods[FULL_CANONICAL]["draws"],
+            },
+        },
+        "primary_donor_pool_contrast": methods[CANONICAL]["donor_pool_contrast"],
+        "full_curated_donor_pool_contrast": methods[FULL_CANONICAL]["donor_pool_contrast"],
+        "batch_diagnostics": build_batch_diagnostics(methods, loaded),
     }
 
     OUT_JSON.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")

@@ -44,6 +44,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "figfixed": ("make_fig_paired_contrast", "fixed-evaluation primary figure", "~2 s"),
     "figprisma": ("make_fig_prisma", "corpus provenance figure", "~2 s"),
     "convergence1000": ("unit_revision_fixed", "1,000-draw canonical primary run", "~100 min"),
+    "fullcurated1000": ("unit_revision_fixed", "1,000-draw canonical full-curated run", "~120 min"),
     "convergence500": ("unit_revision_fixed", "500-draw convergence run", "~50 min"),
     "strataexport": ("export_strata", "flat stratum and donor-pool exports", "~2 s"),
     "convergencecompare": ("compare_convergence", "100-versus-500 draw comparison", "~2 s"),
@@ -92,7 +93,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "verify": ("verify_package", "package self-check", "~10 s"),
 }
 
-ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
+ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "rmsfixed", "balancefixed", "pcoafixed", "figfixed", "figprisma", "convergence1000", "fullcurated1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "renderfixed",
          "multiconfig", "iidnull", "perturb", "pertclust", "pertdir", "coherence", "threed",
          "tail", "balance", "flagged", "tailperm", "tailglobal", "q95corpus", "leverage", "q95cal", "holdout",
          "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "consistency", "verify"]
@@ -120,6 +121,15 @@ def run_step(name: str) -> None:
                 "--out", os.path.join(
                     ROOT, "results", "unit_revision_fixed",
                     "convergence_1000.json",
+                ),
+            ]
+        elif name == "fullcurated1000":
+            sys.argv += [
+                "--draws", "1000",
+                "--matrix", os.path.join(ROOT, "data", "coverage_matrix.csv"),
+                "--out", os.path.join(
+                    ROOT, "results", "unit_revision_fixed",
+                    "sensitivity_full_curated_1000.json",
                 ),
             ]
         elif name == "convergence500":

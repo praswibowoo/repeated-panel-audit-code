@@ -20,7 +20,8 @@ SOURCES = [
     ("primary_3d_pca", FIXED / "fixed3d_contrast.json"),
     ("primary_jaccard_pcoa", FIXED / "pcoa_contrast.json"),
     ("primary_rms", FIXED / "rms_sensitivity.json"),
-    ("full_curated_2d_pca", FIXED / "sensitivity_full_curated.json"),
+    ("full_curated_2d_pca_1000", FIXED / "sensitivity_full_curated_1000.json"),
+    ("full_curated_2d_pca_100", FIXED / "sensitivity_full_curated.json"),
 ]
 
 

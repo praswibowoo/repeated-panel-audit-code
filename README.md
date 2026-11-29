@@ -8,7 +8,7 @@ Code, data, and result archive for:
 >
 > *Environmental and Ecological Statistics*.
 
-Release: `v1.12.1-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
+Release: `v1.13.0-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
 
 ## Current corpus and estimator
 
@@ -16,7 +16,7 @@ Release: `v1.12.1-2026-11-29` on `revision/q1-scope`. The default `main` branch 
 - **Active parameters:** 42 populated columns. All-zero `SAR` and `Al (µg/L)` columns are dropped by the loaders; `rho` is recomputed over active columns.
 - **Sensitivity corpus:** `data/coverage_matrix.csv` remains the full curated 117-paper / 716-row matrix.
 - **Estimator:** `R_s^k = block_drift_s^k / median(control_drifts_s^k)`; primary A/C use 1,000 canonical draws. The 100- and 500-draw runs are convergence checks.
-- **Co-primary reporting:** the natural-log control ratio `L_s = log(R_s^A / R_s^Bstudy)` is co-primary; the raw difference `R_s^A - R_s^Bstudy` is secondary. The Bblock log contrast uses the shared Bstudy/Bblock focal set.
+- **Primary reporting:** the natural-log control ratio `L_s = log(R_s^A / R_s^Bstudy)` is primary; the raw difference `R_s^A - R_s^Bstudy` is secondary. The Bblock log contrast uses the shared Bstudy/Bblock focal set.
 - **Controls:** A and C remain Monte Carlo; Bstudy and Bblock enumerate every eligible donor. Bstudy is nested within Bblock.
 - **Scope:** primary focal claims use single-configuration studies only. Multi-configuration studies are background. Design H is removed from current code and outputs.
 
@@ -43,6 +43,7 @@ conda activate p2-deletion-audit
 python3 code/build_primary_corpus.py
 python3 code/audit_correction_impact.py
 python3 code/unit_revision_fixed.py --draws 1000 --out results/unit_revision_fixed/convergence_1000.json
+python3 code/unit_revision_fixed.py --draws 1000 --matrix data/coverage_matrix.csv --out results/unit_revision_fixed/sensitivity_full_curated_1000.json
 python3 code/fixed3d_sensitivity.py
 python3 code/pcoa_fixed.py --draws 100
 python3 code/rms_fixed_sensitivity.py
@@ -81,8 +82,9 @@ optionally audit a sibling manuscript tree.
 | `results/unit_revision_fixed/rms_sensitivity.json` | Fixed-set RMS event-drift sensitivity |
 | `results/unit_revision_fixed/pcoa_contrast.json` | Fixed-set two-dimensional Jaccard PCoA |
 | `results/unit_revision_fixed/control_balance.json` | Bstudy/Bblock balance and missing-donor studies |
-| `results/unit_revision_fixed/sensitivity_full_curated.json` | Full 117-paper curated sensitivity using the current estimator |
-| `results/unit_revision_fixed/log_contrast_summary.json` | Derived per-paper log control ratios, conditional and two-level bootstrap ranges, donor-count strata, and 100/500/1,000 convergence comparisons |
+| `results/unit_revision_fixed/sensitivity_full_curated_1000.json` | Canonical 1,000-draw full-curated 117-paper sensitivity |
+| `results/unit_revision_fixed/sensitivity_full_curated.json` | 100-draw full-curated convergence baseline |
+| `results/unit_revision_fixed/log_contrast_summary.json` | Derived log control ratios, conditional/two-level ranges, exact paired donor-pool contrasts, sensitivity batch diagnostics, and draw-count comparisons |
 | `results/unit_revision_fixed/log_contrast_summary.csv` | Flat export of the derived log-contrast summaries |
 | `results/unit_revision_fixed/absolute_drift_summary.json` | Absolute focal-block and control median drifts by design and stratum |
 | `results/unit_revision_fixed/absolute_drift_summary.csv` | Flat absolute-drift summary |
@@ -96,9 +98,10 @@ optionally audit a sibling manuscript tree.
 
 ## Interpretation
 
-- The co-primary log control ratio is `L_s = log(R_s^A / R_s^Bstudy)`. `code/summarize_log_contrasts.py` derives it from stored per-paper ratios without rerunning any analysis; conditional 10,000-paper bootstrap ranges use seed 42.
+- The primary log control ratio is `L_s = log(R_s^A / R_s^Bstudy)`. `code/summarize_log_contrasts.py` derives it from stored per-paper ratios without rerunning any analysis; conditional 10,000-paper bootstrap ranges use seed 42.
 - Raw `A−Bstudy` differences remain available as secondary estimates.
-- The 1,000-draw run is canonical. 100 and 500 draws are convergence checks; all 100-draw metric sensitivities are explicitly labeled.
+- Primary and full-curated 2-D PCA use canonical 1,000-draw runs. The 100- and 500-draw primary runs and the 100-draw full-curated run are convergence baselines; 3-D, PCoA, and RMS remain 100-draw sensitivities with batch diagnostics.
+- The exact paired donor-pool contrast `log(m_Bstudy/m_Bblock)` is reported separately. Its median is zero in both corpora; ordering of separate A-control medians is not a median within-paper donor-pool reversal.
 - Bstudy is the primary whole-paper control on donor-eligible single-configuration studies; every eligible whole-paper donor is enumerated.
 - The Bblock log contrast is `log(R_s^A / R_s^Bblock)` on the shared Bstudy/Bblock focal set. A−Bblock remains the secondary configuration-donor contrast; every exact-size donor configuration is enumerated, including configurations embedded in multi-configuration studies.
 - The 2–5, 6–10, and ≥11 row strata and exact 12/18-row splits are descriptive. The exploratory cut points were not prespecified. Primary donor-count categories (1–2, 3–5, 6+) are reported within each row stratum.
@@ -117,4 +120,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.12.1_AUDIT.md` for the completed corrective audit. The v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.
+The final manuscript has three main tables, one main figure, Figure S1, and SI Tables S1–S7 including S2b and expanded S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.13_AUDIT.md` for the completed precision-and-interpretation audit. The v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.

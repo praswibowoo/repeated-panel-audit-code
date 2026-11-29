@@ -87,7 +87,7 @@ def main() -> None:
 
     ax.axhline(0.0, ls="--", lw=0.8, color="0.35")
     ax.set_xlabel("Focal rows per paper $n_s$")
-    ax.set_ylabel("$\\ln(R_s^{\\mathrm{A}}/R_s^{\\mathrm{Bstudy}})$")
+    ax.set_ylabel("$\\log(R_s^{\\mathrm{A}}/R_s^{\\mathrm{Bstudy}})$")
     ax.set_title("(b) Log control ratio by block size")
     ax.set_xticks(sorted(set(rows.astype(int))))
     ax.legend(title="Rows", frameon=False, loc="upper left", ncol=1, fontsize=7)
