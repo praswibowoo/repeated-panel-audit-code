@@ -83,6 +83,7 @@ These files are under `results/unit_revision_fixed/` in this package:
 | `log_contrast_summary.csv` | Flat export of the derived log-contrast summaries. |
 | `absolute_drift_summary.json` | Absolute focal-block and control median drifts by design and stratum. |
 | `absolute_drift_summary.csv` | Flat absolute-drift summary. |
+| `ordination_diagnostics.json` | Primary PCA eigenvalues, eigengaps, and paper-mean density correlations. |
 | `manuscript_values.json` | Rounded values used by checks. |
 | `strata_sensitivity.csv` | Flat block-size results across 2-D, 3-D, PCoA, RMS, and full-curated sensitivity, including log median/min/max/IQR/positive columns. |
 | `donor_pool_by_focal.csv` | Per-focal Bstudy/Bblock donor counts and nesting. |
@@ -93,7 +94,8 @@ These files are under `results/unit_revision_fixed/` in this package:
 
 | File | Role |
 |---|---|
-| `../results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary clustered and independent-row benchmarks; planted result retained in JSON but not reported in the manuscript. |
+| `../results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary clustered and independent-row benchmarks with Bblock streams independent across corpora; planted result retained in JSON but not reported in the manuscript. |
+| `../results/post_audit/simulation_fixed_100bblock.json` | 100-draw Bblock convergence run for the fixed \(n_s=8\) benchmark. |
 | `../results/post_audit/simulation_mixed.json` | Mixed-block-size coherent, independent-row, and multi-configuration mechanism benchmark with per-corpus and per-paper outputs. |
 | `../results/post_audit/simulation_mixed_100draw.json` | 100-draw Monte Carlo stability check for the mixed-block-size benchmark. |
 | `../results/post_audit/hamming_collapse_review.json` | Post-correction own-row Hamming-collapse ratios and configuration counts. |

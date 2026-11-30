@@ -142,6 +142,9 @@ POST_FILES = [
     "pc2_density_check.json",
     "simulation_validation.json",
     "simulation_fixed.json",
+    "simulation_fixed_100bblock.json",
+    "simulation_fixed_100ac.json",
+    "simulation_spectral_diagnostics.json",
     "simulation_mixed.json",
     "simulation_mixed_100draw.json",
     "simulation_iid_null.json",
@@ -178,6 +181,7 @@ FIXED_FILES = [
     "log_contrast_summary.csv",
     "absolute_drift_summary.json",
     "absolute_drift_summary.csv",
+    "ordination_diagnostics.json",
     "sensitivity_full_curated.json",
     "sensitivity_full_curated_1000.json",
     "convergence_500.json",
@@ -325,6 +329,29 @@ def main() -> int:
                 actual = hashlib.sha256(fh.read()).hexdigest()
             check(f"SHA256SUMS {relpath}", actual, digest)
         check("SHA256SUMS entry count", len(sum_lines), len(manifest["files"]), 0)
+
+    # Direct numerical validation of the covariance deletion identities.
+    rng = np.random.default_rng(20261130)
+    Xtest = rng.integers(0, 2, size=(24, 7)).astype(float)
+    n_test = 5
+    drop = rng.choice(len(Xtest), size=n_test, replace=False)
+    keep = np.ones(len(Xtest), bool)
+    keep[drop] = False
+    mu = Xtest.mean(axis=0)
+    C = (Xtest - mu).T @ (Xtest - mu) / len(Xtest)
+    direct = (Xtest[keep] - Xtest[keep].mean(axis=0)).T @ (Xtest[keep] - Xtest[keep].mean(axis=0)) / keep.sum()
+    a = (Xtest[drop] - mu).T @ (Xtest[drop] - mu)
+    S = (Xtest[drop] - mu).sum(axis=0)
+    formula = C + n_test / (len(Xtest) - n_test) * C - a / (len(Xtest) - n_test) - np.outer(S, S) / (len(Xtest) - n_test) ** 2
+    check("covariance general downdate identity", float(np.max(np.abs(direct - formula))), 0.0, 1e-12)
+    Xidentical = Xtest.copy()
+    u = rng.integers(0, 2, size=Xtest.shape[1]).astype(float)
+    Xidentical[drop] = u
+    mu_identical = Xidentical.mean(axis=0)
+    C_identical = (Xidentical - mu_identical).T @ (Xidentical - mu_identical) / len(Xidentical)
+    Ccopy = (Xidentical[keep] - Xidentical[keep].mean(axis=0)).T @ (Xidentical[keep] - Xidentical[keep].mean(axis=0)) / keep.sum()
+    formula_copy = len(Xidentical) / (len(Xidentical) - n_test) * C_identical - len(Xidentical) * n_test / (len(Xidentical) - n_test) ** 2 * np.outer(u - mu_identical, u - mu_identical)
+    check("covariance identical-copy downdate identity", float(np.max(np.abs(Ccopy - formula_copy))), 0.0, 1e-12)
 
     params = lambda df: [c for c in df.columns if c not in ("paper", "row", "rho")]
 
@@ -817,12 +844,49 @@ def main() -> int:
         check("fixed synthetic estimator", sim_fixed["design"]["estimator"], "ratio_of_medians")
         check("fixed synthetic Bblock label", sim_fixed["design"]["simulation_bblock_enumeration"], "sampled_with_replacement")
         check("fixed synthetic Bblock seed", sim_fixed["design"]["simulation_bblock_seed"], 20261126, 0)
-        check("fixed synthetic paired log median", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["median"], 0.4663873198733489, 1e-12)
-        check("fixed synthetic paired log low", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q025"], 0.2816620124596886, 1e-12)
-        check("fixed synthetic paired log high", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q975"], 0.6117523306328427, 1e-12)
+        check("fixed synthetic all-zero repair disclosed", "all-zero repeated base patterns" in sim_fixed["design"].get("all_zero_repair", ""), True)
+        check("fixed synthetic paired log median", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["median"], 0.46917328994941226, 1e-12)
+        check("fixed synthetic paired log low", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q025"], 0.29187217464643683, 1e-12)
+        check("fixed synthetic paired log high", sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["q975"], 0.6146782222723168, 1e-12)
         check("fixed synthetic paired positive corpora", sim_fixed["H0_repeated"]["paired_log_A_Bblock_positive_corpora"], 100, 0)
-        check("fixed synthetic mean paper-positive", sim_fixed["H0_repeated"]["paired_log_A_Bblock_mean_paper_positive_pct"], 98.05, 1e-9)
+        check("fixed synthetic mean paper-positive", sim_fixed["H0_repeated"]["paired_log_A_Bblock_mean_paper_positive_pct"], 98.33333333333334, 1e-9)
         check("fixed synthetic per-corpus H0", len(sim_fixed["per_corpus"]["H0_repeated"]), 100, 0)
+        check("fixed synthetic Bblock draws", sim_fixed["design"]["simulation_bblock_draws"], 30, 0)
+        check("fixed synthetic A/C draws", sim_fixed["design"]["draws"], 30, 0)
+        check("fixed synthetic planted paired median", sim_fixed["H1_planted"]["paired_log_A_Bblock"]["median"], 0.4297817001126232, 1e-12)
+        check("fixed synthetic planted C median", sim_fixed["H1_planted"]["planted_collapsed_ratio"]["median"], 3.9488147237639133, 1e-12)
+        check("fixed synthetic planted top1 pct", sim_fixed["H1_planted"]["planted_top1_pct"], 47.0, 1e-12)
+        check("fixed synthetic planted above 2x pct", sim_fixed["H1_planted"]["planted_above_2x_pct"], 90.0, 1e-12)
+        sim_fixed_100 = json.load(open(os.path.join(POST, "simulation_fixed_100bblock.json"), encoding="utf-8"))
+        check("fixed synthetic Bblock convergence draws", sim_fixed_100["design"]["simulation_bblock_draws"], 100, 0)
+        check("fixed synthetic Bblock convergence corpus rule", "identical across A/C draw counts" in sim_fixed_100["design"].get("corpus_rule", ""), True)
+        check("fixed synthetic H0 paired 30-vs-100 shift", abs(sim_fixed_100["H0_repeated"]["paired_log_A_Bblock"]["median"] - sim_fixed["H0_repeated"]["paired_log_A_Bblock"]["median"]), 0.0027573056406273166, 1e-12)
+        sim_ac100 = json.load(open(os.path.join(POST, "simulation_fixed_100ac.json"), encoding="utf-8"))
+        check("fixed synthetic A/C convergence draws", sim_ac100["design"]["draws"], 100, 0)
+        check("fixed synthetic A/C convergence Bblock draws", sim_ac100["design"]["simulation_bblock_draws"], 30, 0)
+        check("fixed synthetic nested corpus rule", "identical across A/C draw counts" in sim_ac100["design"].get("corpus_rule", ""), True)
+        for scenario in ("H0_repeated", "H1_planted", "IID_rows"):
+            for design in ("full_ratio", "collapsed_ratio"):
+                check(f"fixed synthetic nested {scenario} {design}", sim_ac100["ac30"][scenario][design]["median"], sim_fixed[scenario][design]["median"], 1e-12)
+        max_ac_shift = max(
+            abs(sim_ac100[scenario][design]["median"] - sim_fixed[scenario][design]["median"])
+            for scenario in ("H0_repeated", "H1_planted", "IID_rows")
+            for design in ("full_ratio", "collapsed_ratio")
+        )
+        check("fixed synthetic A/C maximum median shift", max_ac_shift < 0.025, True)
+        ord_data = json.load(open(os.path.join(fixed_dir, "ordination_diagnostics.json"), encoding="utf-8"))
+        check("primary PC2-density correlation", ord_data["paper_mean_spearman"]["pc2_vs_density"]["rho"], 0.6670234337618143, 1e-12)
+        check("ordination row/log correlation", ord_data["size_diagnostics"]["rows_vs_log_ABstudy"]["rho"], 0.5977345813854054, 1e-12)
+        check("ordination row/density correlation", ord_data["size_diagnostics"]["rows_vs_density"]["rho"], 0.15345129405161947, 1e-12)
+        check("ordination row/centroid correlation", ord_data["size_diagnostics"]["rows_vs_centroid_distance"]["rho"], 0.11238538483451828, 1e-12)
+        check("ordination RMS radius", ord_data["coordinate_radius"]["unit_frobenius_rms_radius"], 1 / (92 ** 0.5), 1e-12)
+        check("ordination Jaccard tolerance", ord_data["jaccard_pcoa"]["eigenvalue_tolerance"], 1e-10, 0)
+        check("ordination Jaccard negative count", ord_data["jaccard_pcoa"]["negative_eigenvalue_count"], 52, 0)
+        check("ordination combined 8/10 clique", ord_data["combined_exact_size_cliques"][0]["log_median"], 0.9526638529701887, 1e-12)
+        spectra = json.load(open(os.path.join(POST, "simulation_spectral_diagnostics.json"), encoding="utf-8"))
+        check("simulation spectral replicates", spectra["design"]["replicates"], 100, 0)
+        check("coherent large-block top2 fraction", spectra["scenarios"]["coherent_single_configuration"]["mean_top2_variance_fraction_from_12_16_row_blocks"], 0.7467232758118894, 1e-12)
+        check("independent large-block top2 fraction", spectra["scenarios"]["independent_rows"]["mean_top2_variance_fraction_from_12_16_row_blocks"], 0.5833140394996916, 1e-12)
 
     sim_mixed = json.load(open(os.path.join(POST, "simulation_mixed.json"), encoding="utf-8"))
     check("mixed simulation replicates", sim_mixed["design"]["replicates"], 100, 0)

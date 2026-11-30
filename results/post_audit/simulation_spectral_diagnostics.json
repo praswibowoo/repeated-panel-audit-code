@@ -1,0 +1,83 @@
+{
+  "design": {
+    "replicates": 100,
+    "seed": 20261127,
+    "scenarios": [
+      "coherent_single_configuration",
+      "independent_rows"
+    ],
+    "definition": "Mean PCA spectrum, retained-plane leverage, and top-two variance contribution across synthetic corpora"
+  },
+  "scenarios": {
+    "coherent_single_configuration": {
+      "mean_eigenvalues": [
+        0.6380226631481304,
+        0.55528467346153,
+        0.4979417994154204,
+        0.4449302783975728
+      ],
+      "mean_eigengaps": [
+        0.0827379896866005,
+        0.057342874046109715,
+        0.05301152101784746
+      ],
+      "mean_top2_variance_fraction_from_12_16_row_blocks": 0.7467232758118894,
+      "mean_top2_squared_projection_by_size": {
+        "2": 0.5071114058973807,
+        "4": 0.5925651177359063,
+        "6": 0.6937727170120686,
+        "8": 0.8610907457734812,
+        "12": 1.253092446871852,
+        "16": 1.730404156883867
+      },
+      "mean_top2_energy_fraction_by_size": {
+        "2": 0.07840106523460982,
+        "4": 0.09285881558255837,
+        "6": 0.10882143852446038,
+        "8": 0.13606977079829974,
+        "12": 0.19958260165209926,
+        "16": 0.2775476797032836
+      },
+      "definitions": {
+        "mean_top2_squared_projection_by_size": "Mean squared length of each centered row's projection onto the retained PC1-PC2 subspace",
+        "mean_top2_energy_fraction_by_size": "Mean within-row ratio of retained PC1-PC2 projected energy to total centered-row energy",
+        "mean_top2_variance_fraction_from_12_16_row_blocks": "Trace of the retained two-dimensional covariance contribution from 12- and 16-row blocks divided by total retained two-dimensional covariance"
+      }
+    },
+    "independent_rows": {
+      "mean_eigenvalues": [
+        0.31553938173152785,
+        0.3013721009052038,
+        0.2898671371856998,
+        0.2803938290436461
+      ],
+      "mean_eigengaps": [
+        0.014167280826323927,
+        0.011504963719504095,
+        0.009473308142053539
+      ],
+      "mean_top2_variance_fraction_from_12_16_row_blocks": 0.5833140394996916,
+      "mean_top2_squared_projection_by_size": {
+        "2": 0.6012575469137539,
+        "4": 0.6178189984574091,
+        "6": 0.6241033053469315,
+        "8": 0.6119437114417711,
+        "12": 0.6085855074453741,
+        "16": 0.6208170823551282
+      },
+      "mean_top2_energy_fraction_by_size": {
+        "2": 0.09537069376173331,
+        "4": 0.09710622824162987,
+        "6": 0.09805362671948117,
+        "8": 0.0964043236592791,
+        "12": 0.09608496129103057,
+        "16": 0.09787857137368633
+      },
+      "definitions": {
+        "mean_top2_squared_projection_by_size": "Mean squared length of each centered row's projection onto the retained PC1-PC2 subspace",
+        "mean_top2_energy_fraction_by_size": "Mean within-row ratio of retained PC1-PC2 projected energy to total centered-row energy",
+        "mean_top2_variance_fraction_from_12_16_row_blocks": "Trace of the retained two-dimensional covariance contribution from 12- and 16-row blocks divided by total retained two-dimensional covariance"
+      }
+    }
+  }
+}

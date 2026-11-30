@@ -1,6 +1,6 @@
 # Current fixed-evaluation audit outputs
 
-Release: `v1.14.0-2026-11-29`.
+Release candidate: `v1.15.0-2026-11-30`.
 
 Generated from `data/coverage_matrix_primary.csv` unless a file is explicitly
 labeled full-curated. Primary focal claims use single-configuration studies
@@ -36,6 +36,7 @@ drifts and control-drift lists are deposited alongside per-study estimates.
 - `rms_sensitivity_1000.json`: canonical 1,000-draw fixed-set RMS sensitivity.
 - `fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: 100-draw convergence baselines.
 - `ranking_summary.json` and `ranking_by_paper.csv`: A–Bstudy rank correlation, top-k overlap, and per-paper rank changes.
+- `ordination_diagnostics.json`: primary PCA/Jaccard spectra, size correlations, centroid distances, normalized radius, exact-size cliques, and the combined 8/10-row clique.
 - `control_balance.json`: current Bstudy/Bblock balance and donor composition, sourced from `convergence_1000.json`.
 - `sensitivity_full_curated_1000.json`: canonical 1,000-draw full-curated 117-paper sensitivity.
 - `sensitivity_full_curated.json`: 100-draw full-curated convergence baseline.

@@ -17,6 +17,10 @@ FIXED3D_1000 = ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast_1000
 FIXED3D = FIXED3D_1000 if FIXED3D_1000.exists() else ROOT / "results" / "unit_revision_fixed" / "fixed3d_contrast.json"
 LOG_SUMMARY = ROOT / "results" / "unit_revision_fixed" / "log_contrast_summary.json"
 SIM = ROOT / "results" / "post_audit" / "simulation_fixed.json"
+SIM_BLOCK100 = ROOT / "results" / "post_audit" / "simulation_fixed_100bblock.json"
+SIM_AC100 = ROOT / "results" / "post_audit" / "simulation_fixed_100ac.json"
+SIM_SPECTRA = ROOT / "results" / "post_audit" / "simulation_spectral_diagnostics.json"
+ORDINATION = ROOT / "results" / "unit_revision_fixed" / "ordination_diagnostics.json"
 
 
 def pair(x: dict) -> str:
@@ -192,16 +196,105 @@ def main() -> None:
         vals.update(log_parts(rms_all["ABstudy"], "RMS_ABSTUDY_LOG"))
         vals.update(log_parts(rms_all["ABblock"], "RMS_ABBLOCK_LOG"))
 
+    if ORDINATION.exists():
+        ord_data = json.loads(ORDINATION.read_text())
+        for i, value in enumerate(ord_data["eigenvalues"][:4], start=1):
+            vals[f"PCA_LAMBDA{i}"] = f"{value:.6f}"
+        vals["PCA_PC1_DENSITY_RHO"] = f"{ord_data['paper_mean_spearman']['pc1_vs_density']['rho']:.5f}"
+        vals["PCA_PC2_DENSITY_RHO"] = f"{ord_data['paper_mean_spearman']['pc2_vs_density']['rho']:.5f}"
+        vals["PCA_LAMBDA2_MINUS_LAMBDA3"] = f"{ord_data['eigengaps']['lambda2_minus_lambda3']:.6f}"
+        for key, value in ord_data["size_diagnostics"].items():
+            if isinstance(value, dict):
+                vals[f"ORD_SIZE_{key.upper()}_RHO"] = f"{value['rho']:.6f}"
+                vals[f"ORD_SIZE_{key.upper()}_P"] = f"{value['p']:.6g}"
+        vals["ORD_RMS_RADIUS"] = f"{ord_data['coordinate_radius']['unit_frobenius_rms_radius']:.6f}"
+        vals["ORD_MEDIAN_DRIFT_OVER_RADIUS"] = f"{ord_data['coordinate_radius']['median_focal_drift_over_rms_radius']:.6f}"
+        vals["ORD_JACCARD_NEGATIVE_COUNT"] = str(ord_data["jaccard_pcoa"]["negative_eigenvalue_count"])
+        vals["ORD_JACCARD_MOST_NEGATIVE"] = f"{ord_data['jaccard_pcoa']['most_negative_eigenvalue']:.6f}"
+        vals["ORD_JACCARD_LAMBDA1"] = f"{ord_data['jaccard_pcoa']['leading_positive_eigenvalues'][0]:.6f}"
+        for clique in ord_data["exact_size_cliques"]:
+            vals[f"ORD_CLIQUE_{clique['rows']}_MEDIAN"] = f"{clique['log_median']:.6f}"
+            vals[f"ORD_CLIQUE_{clique['rows']}_IQR_LO"] = f"{clique['log_q25']:.6f}"
+            vals[f"ORD_CLIQUE_{clique['rows']}_IQR_HI"] = f"{clique['log_q75']:.6f}"
+        combined = ord_data["combined_exact_size_cliques"][0]
+        vals["ORD_CLIQUE_8_10_MEDIAN"] = f"{combined['log_median']:.6f}"
+        vals["ORD_CLIQUE_8_10_N"] = str(combined["n_papers"])
+
     if SIM.exists():
         sim = json.loads(SIM.read_text())
         vals.update(rep_parts(sim["H0_repeated"]["full_ratio"], "SIM_H0_A"))
         vals.update(rep_parts(sim["H0_repeated"]["whole_configuration_ratio"], "SIM_H0_B"))
         vals.update(rep_parts(sim["H0_repeated"]["collapsed_ratio"], "SIM_H0_C"))
+        vals.update(rep_parts(sim["H0_repeated"]["paired_log_A_Bblock"], "SIM_H0_PAIR_LOG"))
+        vals["SIM_H0_PAIR_POSITIVE_CORPORA"] = str(sim["H0_repeated"]["paired_log_A_Bblock_positive_corpora"])
+        vals["SIM_H0_PAIR_MEAN_PAPER_POSITIVE_PCT"] = f"{sim['H0_repeated']['paired_log_A_Bblock_mean_paper_positive_pct']:.1f}"
         vals.update(rep_parts(sim["IID_rows"]["full_ratio"], "SIM_IID_A"))
         vals.update(rep_parts(sim["IID_rows"]["collapsed_ratio"], "SIM_IID_C"))
         vals.update(rep_parts(sim["H1_planted"]["full_ratio"], "SIM_H1_A"))
+        vals.update(rep_parts(sim["H1_planted"]["whole_configuration_ratio"], "SIM_H1_B"))
         vals.update(rep_parts(sim["H1_planted"]["collapsed_ratio"], "SIM_H1_C"))
+        vals.update(rep_parts(sim["H1_planted"]["paired_log_A_Bblock"], "SIM_H1_PAIR_LOG"))
         vals.update(rep_parts(sim["H1_planted"]["planted_collapsed_ratio"], "SIM_PLANTED"))
+        vals["SIM_PLANTED_TOP1_PCT"] = f"{sim['H1_planted']['planted_top1_pct']:.1f}"
+        vals["SIM_PLANTED_ABOVE_2X_PCT"] = f"{sim['H1_planted']['planted_above_2x_pct']:.1f}"
+
+    if SIM_BLOCK100.exists():
+        sim100 = json.loads(SIM_BLOCK100.read_text())
+        vals["SIM_H0_B_100"] = f"{sim100['H0_repeated']['whole_configuration_ratio']['median']:.3f}"
+        vals["SIM_H0_PAIR_LOG_100"] = f"{sim100['H0_repeated']['paired_log_A_Bblock']['median']:.3f}"
+        vals["SIM_BLOCK_MAX_MEDIAN_SHIFT"] = f"{max(abs(sim100[s]['whole_configuration_ratio']['median'] - sim[s]['whole_configuration_ratio']['median']) for s in ('H0_repeated', 'H1_planted')):.4f}"
+        vals["SIM_PAIR_LOG_MAX_MEDIAN_SHIFT"] = f"{abs(sim100['H0_repeated']['paired_log_A_Bblock']['median'] - sim['H0_repeated']['paired_log_A_Bblock']['median']):.4f}"
+
+    if SIM_AC100.exists():
+        sim_ac = json.loads(SIM_AC100.read_text())
+        vals["SIM_AC_DRAWS"] = str(sim_ac["design"]["draws"])
+        ac_shifts = {"A": [], "C": []}
+        for scenario, prefix in (("H0_repeated", "SIM_H0"), ("H1_planted", "SIM_H1"), ("IID_rows", "SIM_IID")):
+            for design in ("full_ratio", "collapsed_ratio"):
+                key = "A" if design == "full_ratio" else "C"
+                vals[f"{prefix}_{key}_100_MEDIAN"] = f"{sim_ac[scenario][design]['median']:.6f}"
+                shift = abs(sim_ac[scenario][design]["median"] - sim[scenario][design]["median"])
+                vals[f"{prefix}_{key}_MAX_MEDIAN_SHIFT"] = f"{shift:.6f}"
+                ac_shifts[key].append(shift)
+        vals["SIM_AC_MAX_A_MEDIAN_SHIFT"] = f"{max(ac_shifts['A']):.6f}"
+        vals["SIM_AC_MAX_C_MEDIAN_SHIFT"] = f"{max(ac_shifts['C']):.6f}"
+        vals["SIM_AC_MAX_MEDIAN_SHIFT"] = f"{max(ac_shifts['A'] + ac_shifts['C']):.6f}"
+        pair_shifts = [
+            abs(sim_ac[scenario]["paired_log_A_Bblock"]["median"] - sim[scenario]["paired_log_A_Bblock"]["median"])
+            for scenario in ("H0_repeated", "H1_planted")
+        ]
+        vals["SIM_AC_MAX_PAIR_LOG_SHIFT"] = f"{max(pair_shifts):.6f}"
+
+    if SIM_SPECTRA.exists():
+        spectra = json.loads(SIM_SPECTRA.read_text())
+        for scenario, prefix in (("coherent_single_configuration", "SPECTRA_COHERENT"), ("independent_rows", "SPECTRA_INDEPENDENT")):
+            item = spectra["scenarios"][scenario]
+            vals[f"{prefix}_LARGE_BLOCK_TOP2_FRACTION"] = f"{item['mean_top2_variance_fraction_from_12_16_row_blocks']:.6f}"
+            for size in (2, 4, 6, 8, 12, 16):
+                vals[f"{prefix}_N{size}_TOP2_ENERGY_FRACTION"] = f"{item['mean_top2_energy_fraction_by_size'][str(size)]:.6f}"
+            for i, value in enumerate(item["mean_eigengaps"], start=1):
+                vals[f"{prefix}_EIGENGAP{i}"] = f"{value:.6f}"
+
+    for method, prefix in (
+        ("primary_3d_pca", "BATCH_F3"),
+        ("primary_jaccard_pcoa", "BATCH_PCOA"),
+        ("primary_rms", "BATCH_RMS"),
+        ("full_curated_2d_pca_100", "BATCH_FULL100"),
+        ("full_curated_2d_pca_1000", "BATCH_FULL1000"),
+    ):
+        diagnostic = log_summary["batch_diagnostics"][method]["sets"]["all_bstudy_eligible"]
+        abstudy = diagnostic["ABstudy"]
+        gap = diagnostic["separate_median_gap"]
+        vals[f"{prefix}_ABSTUDY_MEDIAN"] = f"{log_methods[method]['sets']['all_bstudy_eligible']['ABstudy']['log_median']:.3f}"
+        vals[f"{prefix}_ABSTUDY_MIN"] = f"{abstudy['min']:.3f}"
+        vals[f"{prefix}_ABSTUDY_MAX"] = f"{abstudy['max']:.3f}"
+        vals[f"{prefix}_GAP_MIN"] = f"{gap['min']:.3f}"
+        vals[f"{prefix}_GAP_MAX"] = f"{gap['max']:.3f}"
+        if method == "full_curated_2d_pca_1000":
+            vals["FULL_SHARED_BATCH_ABSTUDY_MIN"] = f"{abstudy['min']:.4f}"
+            vals["FULL_SHARED_BATCH_ABSTUDY_MAX"] = f"{abstudy['max']:.4f}"
+            vals["FULL_SHARED_BATCH_GAP_MIN"] = f"{gap['min']:.4f}"
+            vals["FULL_SHARED_BATCH_GAP_MAX"] = f"{gap['max']:.4f}"
 
     if FIXED3D.exists():
         f3 = json.loads(FIXED3D.read_text())

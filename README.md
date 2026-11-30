@@ -8,7 +8,7 @@ Code, data, and result archive for:
 >
 > *Environmental and Ecological Statistics*.
 
-Release: `v1.14.0-2026-11-29` on `revision/q1-scope`. The default `main` branch is historical; use the immutable release tag for the current manuscript analysis.
+Release candidate: `v1.15.0-2026-11-30` on `revision/q1-scope`. The default `main` branch is historical; the release tag is not yet created.
 
 ## Current corpus and estimator
 
@@ -49,10 +49,14 @@ python3 code/pcoa_fixed.py --draws 1000 --out results/unit_revision_fixed/pcoa_c
 python3 code/unit_revision_fixed.py --draws 1000 --drift-summary rms --out results/unit_revision_fixed/rms_sensitivity_1000.json
 python3 code/control_balance_fixed.py
 python3 code/simulation_fixed.py --replicates 100
+python3 code/simulation_fixed.py --replicates 100 --bblock-draws 100 --out results/post_audit/simulation_fixed_100bblock.json
+python3 code/simulation_fixed.py --replicates 100 --ac-draws 100 --bblock-draws 30 --out results/post_audit/simulation_fixed_100ac.json
 python3 code/simulation_mixed.py --replicates 100 --draws 30
 python3 code/simulation_mixed.py --replicates 100 --draws 100 --out results/post_audit/simulation_mixed_100draw.json
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
+python3 code/summarize_ordination_diagnostics.py
+python3 code/summarize_simulation_spectra.py --replicates 100
 python3 code/summarize_rankings.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py
@@ -93,12 +97,16 @@ optionally audit a sibling manuscript tree.
 | `results/unit_revision_fixed/log_contrast_summary.csv` | Flat export of the derived log-contrast summaries |
 | `results/unit_revision_fixed/absolute_drift_summary.json` | Absolute focal-block and control median drifts by design and stratum |
 | `results/unit_revision_fixed/absolute_drift_summary.csv` | Flat absolute-drift summary |
+| `results/unit_revision_fixed/ordination_diagnostics.json` | Primary PCA/Jaccard spectra, size correlations, centroid distances, normalized radius, and exact-size cliques |
+| `results/post_audit/simulation_spectral_diagnostics.json` | Mixed-scenario spectral contribution and retained-plane energy diagnostics |
 | `results/unit_revision_fixed/convergence_1000.json` | Canonical 1,000-draw primary run |
 | `results/unit_revision_fixed/manuscript_values.json` | Rounded values rendered from current outputs |
 | `results/unit_revision_fixed/strata_sensitivity.csv` | Flat block-size sensitivity export |
 | `results/unit_revision_fixed/donor_pool_by_focal.csv` | Per-focal exhaustive donor-pool sizes |
 | `results/unit_revision_fixed/convergence_100_vs_500.json` | Draw-convergence audit |
-| `results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary synthetic benchmark with per-corpus paired log outputs |
+| `results/post_audit/simulation_fixed.json` | Fixed \(n_s=8\) secondary synthetic benchmark with independent Bblock streams across corpora |
+| `results/post_audit/simulation_fixed_100bblock.json` | 100-draw Bblock convergence run for the fixed \(n_s=8\) benchmark |
+| `results/post_audit/simulation_fixed_100ac.json` | 100-draw A/C convergence run using identical corpora and nested per-paper donor streams |
 | `results/post_audit/simulation_mixed.json` | Mixed-block-size coherent, independent-row, and multi-configuration mechanism benchmark |
 | `results/post_audit/simulation_mixed_100draw.json` | 100-draw Monte Carlo stability check for the mixed-block-size benchmark |
 | `results/unit_revision_fixed/ranking_summary.json` | A–Bstudy rank correlation and top-k overlap |
@@ -133,4 +141,4 @@ Bblock, or Design H.
 
 ## Manuscript map
 
-The final manuscript has three main tables, two main figures, Figure S1, and SI Tables S1–S7 including S2b and expanded S4/S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-29_V1.14_AUDIT.md` for the completed Q1 positioning and mechanism audit. The v1.13.2, v1.13.1, v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.
+The final manuscript has three main tables, two main figures, Figure S1, and SI Tables S1–S7 including S2b and expanded S4/S5/S6 panels. See `DATA_PROVENANCE.md` for the exact file/script mapping and `docs/audit/REVISION_2026-11-30_AUDIT.md` for the current post-release methodological and reporting audit. The v1.14.0, v1.13.2, v1.13.1, v1.13.0, v1.12.1, v1.12.0, 2026-11-28, and v1.11 audits remain historical provenance.

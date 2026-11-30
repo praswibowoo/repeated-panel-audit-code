@@ -1,6 +1,6 @@
 # Code map
 
-Release: `v1.14.0-2026-11-29`. Run scripts from the repository root.
+Release candidate: `v1.15.0-2026-11-30`. Run scripts from the repository root.
 
 ## Current primary analyses
 
@@ -21,11 +21,13 @@ removed from current code and outputs.
 | `rms_fixed_sensitivity.py` | 100-draw RMS convergence baseline; canonical 1,000-draw run uses `unit_revision_fixed.py --drift-summary rms` | `results/unit_revision_fixed/rms_sensitivity.json`, `rms_sensitivity_1000.json` |
 | `control_balance_fixed.py` | Primary Bstudy/Bblock balance, donor composition, and missing-donor summary | `results/unit_revision_fixed/control_balance.json` |
 | `pcoa_fixed.py` | Primary fixed-set 2-D Jaccard PCoA with exhaustive Bstudy/Bblock; 100- and 1,000-draw outputs | `results/unit_revision_fixed/pcoa_contrast.json`, `pcoa_contrast_1000.json` |
-| `simulation_fixed.py` | Fixed \(n_s=8\) synthetic benchmarks; Bblock uses 30 donor draws with replacement, and per-corpus paired log outputs are saved | `results/post_audit/simulation_fixed.json` |
+| `simulation_fixed.py` | Fixed \(n_s=8\) synthetic benchmarks with frozen legacy corpora, independent per-paper A/C streams, 30-draw canonical output, and 100-draw Bblock/A/C convergence outputs | `results/post_audit/simulation_fixed.json`, `simulation_fixed_100bblock.json`, `simulation_fixed_100ac.json` |
 | `simulation_mixed.py` | Mixed-block-size coherent A–Bstudy, independent-row A–Bpaper, and multi-configuration A–Bblock mechanism benchmarks, with 30/100-draw stability outputs | `results/post_audit/simulation_mixed.json`, `simulation_mixed_100draw.json` |
 | `summarize_rankings.py` | A–Bstudy rank correlation, top-k overlap, and per-paper rank changes | `results/unit_revision_fixed/ranking_summary.json`, `ranking_by_paper.csv` |
 | `summarize_log_contrasts.py` | Derive log control ratios, conditional/two-level ranges, exact paired and non-identical-pool contrasts, sign transitions/case diagnostics, sensitivity batch diagnostics, and convergence comparisons without rerunning analyses | `results/unit_revision_fixed/log_contrast_summary.json`, `log_contrast_summary.csv` |
 | `summarize_absolute_drifts.py` | Summarize absolute focal-block and control median drifts by design and stratum | `results/unit_revision_fixed/absolute_drift_summary.json`, `absolute_drift_summary.csv` |
+| `summarize_ordination_diagnostics.py` | Reproduce primary PCA/Jaccard spectra, size correlations, centroid distances, normalized radius, and exact-size cliques | `results/unit_revision_fixed/ordination_diagnostics.json` |
+| `summarize_simulation_spectra.py` | Reproduce mixed-scenario spectral contribution and retained-plane energy diagnostics | `results/post_audit/simulation_spectral_diagnostics.json` |
 | `render_fixed_values.py` | Render rounded values from current deposited JSONs | `results/unit_revision_fixed/manuscript_values.json` |
 | `make_fig_paired_contrast.py` | Primary paired-contrast figure | `figures/fig_paired_contrast.pdf` |
 | `make_fig_mixed_simulation.py` | Mixed-block-size simulation figure | `figures/fig_mixed_simulation.pdf` |
@@ -58,10 +60,14 @@ python3 code/pcoa_fixed.py --draws 1000 --out results/unit_revision_fixed/pcoa_c
 python3 code/unit_revision_fixed.py --draws 1000 --drift-summary rms --out results/unit_revision_fixed/rms_sensitivity_1000.json
 python3 code/control_balance_fixed.py
 python3 code/simulation_fixed.py --replicates 100
+python3 code/simulation_fixed.py --replicates 100 --bblock-draws 100 --out results/post_audit/simulation_fixed_100bblock.json
+python3 code/simulation_fixed.py --replicates 100 --ac-draws 100 --bblock-draws 30 --out results/post_audit/simulation_fixed_100ac.json
 python3 code/simulation_mixed.py --replicates 100 --draws 30
 python3 code/simulation_mixed.py --replicates 100 --draws 100 --out results/post_audit/simulation_mixed_100draw.json
 python3 code/summarize_log_contrasts.py
 python3 code/summarize_absolute_drifts.py
+python3 code/summarize_ordination_diagnostics.py
+python3 code/summarize_simulation_spectra.py --replicates 100
 python3 code/summarize_rankings.py
 python3 code/render_fixed_values.py
 python3 code/make_fig_paired_contrast.py

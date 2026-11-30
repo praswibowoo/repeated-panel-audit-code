@@ -54,6 +54,8 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "convergencecompare": ("compare_convergence", "100-versus-500 draw comparison", "~2 s"),
     "logsummary": ("summarize_log_contrasts", "derive log control-ratio summaries", "~5 s"),
     "absdrift": ("summarize_absolute_drifts", "summarize absolute block and control drifts", "~2 s"),
+    "ordination": ("summarize_ordination_diagnostics", "primary PCA/Jaccard spectra, size, radius, and clique diagnostics", "~2 s"),
+    "simspectra": ("summarize_simulation_spectra", "mixed-scenario spectral contribution and retained-plane diagnostics", "~5 s"),
     "dupaudit": ("duplicate_pair_audit", "verify frozen duplicate-pair audit frame", "~2 s"),
     "adjudicationprep": ("prepare_duplicate_adjudication", "prepare blind human-adjudication workbooks", "~3 s"),
     "types": ("build_matrix_types", "matrix-type map for the coverage rows", "~2 s"),
@@ -67,6 +69,8 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "allpaper": ("all_paper_audit", "all-paper 730/122 audit", "~2 min"),
     "simulation": ("simulation_validation", "legacy own-row synthetic validation", "~6 min"),
     "simfixed": ("simulation_fixed", "fixed-set clustered and independent-row benchmarks", "~25 min"),
+    "simfixed100bblock": ("simulation_fixed", "fixed-set Bblock 100-draw convergence check", "~60 min"),
+    "simfixed100ac": ("simulation_fixed", "fixed-set A/C 100-draw nested convergence check", "~60 min"),
     "simmixed": ("simulation_mixed", "mixed-block-size mechanism benchmarks", "~90 min"),
     "simmixed100": ("simulation_mixed", "100-draw mixed-block-size stability check", "~4 h"),
     "rankings": ("summarize_rankings", "A-versus-Bstudy ranking diagnostics", "~2 s"),
@@ -100,7 +104,7 @@ STEPS: dict[str, tuple[str, str, str]] = {
     "verify": ("verify_package", "package self-check", "~10 s"),
 }
 
-ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "fixed3d1000", "rmsfixed", "rms1000", "balancefixed", "pcoafixed", "pcoa1000", "figfixed", "figprisma", "convergence1000", "fullcurated1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "simmixed", "simmixed100", "figmixed", "rankings", "renderfixed",
+ORDER = ["primarycorpus", "correctionimpact", "fixed", "fixedfull", "fixed3d", "fixed3d1000", "rmsfixed", "rms1000", "balancefixed", "pcoafixed", "pcoa1000", "figfixed", "figprisma", "convergence1000", "fullcurated1000", "convergence500", "strataexport", "convergencecompare", "logsummary", "absdrift", "ordination", "simspectra", "dupaudit", "adjudicationprep", "types", "water", "typesens", "panel", "evalset", "weighted", "pc2", "core", "allpaper", "simulation", "simfixed", "simfixed100bblock", "simfixed100ac", "simmixed", "simmixed100", "figmixed", "rankings", "renderfixed",
          "multiconfig", "iidnull", "perturb", "pertclust", "pertdir", "coherence", "threed",
          "tail", "balance", "flagged", "tailperm", "tailglobal", "q95corpus", "leverage", "q95cal", "holdout",
          "dimsweep", "ca", "cmnull", "pcurve", "leave", "flagcis", "table", "rebuild", "check", "consistency", "verify"]
@@ -128,6 +132,20 @@ def run_step(name: str) -> None:
                 "--out", os.path.join(
                     ROOT, "results", "unit_revision_fixed",
                     "convergence_1000.json",
+                ),
+            ]
+        elif name == "simfixed100bblock":
+            sys.argv += [
+                "--replicates", "100", "--bblock-draws", "100",
+                "--out", os.path.join(
+                    ROOT, "results", "post_audit", "simulation_fixed_100bblock.json"
+                ),
+            ]
+        elif name == "simfixed100ac":
+            sys.argv += [
+                "--replicates", "100", "--ac-draws", "100", "--bblock-draws", "30",
+                "--out", os.path.join(
+                    ROOT, "results", "post_audit", "simulation_fixed_100ac.json"
                 ),
             ]
         elif name == "simmixed100":

@@ -2,7 +2,7 @@
 
 **Manuscript:** *Row-count versus whole-paper controls for repeated binary coverage blocks*
 
-**Release:** `v1.14.0-2026-11-29`.
+**Release candidate:** `v1.15.0-2026-11-30`.
 
 This file maps manuscript items to current code and deposited outputs. Legacy files are identified explicitly and are not current primary evidence.
 
@@ -25,7 +25,7 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 | Table S1 | Eligibility, exclusions, verification, and coder concordance | `code/build_primary_corpus.py`, `data/corpus_manifest_audit.csv`, `data/primary_corpus_exclusions.csv`, `data/primary_corpus_summary.json` |
 | Table S2/S2b | Fixed designs, primary log and secondary raw contrasts, donor availability, pool sizes, two-level sensitivity, absolute drift summaries, and upper-tail eligibility/drifts | `code/unit_revision_fixed.py`, `code/summarize_log_contrasts.py`, `code/summarize_absolute_drifts.py`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/log_contrast_summary.json`, `results/unit_revision_fixed/absolute_drift_summary.json` |
 | Table S3 | Bstudy/Bblock balance and donor composition | `code/control_balance_fixed.py`, `results/unit_revision_fixed/control_balance.json` |
-| Table S4 | Mixed-block-size mechanism benchmark, 30-versus-100-draw stability check, and fixed \(n_s=8\) secondary benchmark | `code/simulation_mixed.py`, `results/post_audit/simulation_mixed.json`, `simulation_mixed_100draw.json`, `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json` |
+| Table S4 | Mixed-block-size mechanism benchmark, 30-versus-100-draw stability check, fixed \(n_s=8\) secondary benchmark with Bblock convergence, and spectral diagnostics | `code/simulation_mixed.py`, `results/post_audit/simulation_mixed.json`, `simulation_mixed_100draw.json`, `code/simulation_fixed.py`, `results/post_audit/simulation_fixed.json`, `simulation_fixed_100bblock.json`, `simulation_fixed_100ac.json`, `code/summarize_simulation_spectra.py`, `results/post_audit/simulation_spectral_diagnostics.json` |
 | Table S5 | Canonical 1,000-draw 3-D PCA, Jaccard PCoA, and RMS sensitivities in primary-log and secondary-raw panels | `code/unit_revision_fixed.py`, `code/pcoa_fixed.py`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/fixed3d_contrast_1000.json`, `pcoa_contrast_1000.json`, `rms_sensitivity_1000.json`, `log_contrast_summary.json` |
 | Table S6 | Full-curated corpus sensitivity, exact paired donor-pool contrast, non-identical-pool subset, sensitivity batch diagnostics, and draw convergence | `results/unit_revision_fixed/sensitivity_full_curated_1000.json`, `results/unit_revision_fixed/sensitivity_full_curated.json`, `results/unit_revision_fixed/convergence_1000.json`, `results/unit_revision_fixed/convergence_100_vs_500.json`, `code/summarize_log_contrasts.py`, `results/unit_revision_fixed/log_contrast_summary.json` |
 | Table S7 | Parameter dictionary and scenario-coding rules | `data/parameter_dictionary.csv`, `docs/scenario_coding_rules.md`, `docs/primary_corpus.md` |
@@ -53,6 +53,9 @@ This file maps manuscript items to current code and deposited outputs. Legacy fi
 - `results/unit_revision_fixed/fixed3d_contrast_1000.json`, `pcoa_contrast_1000.json`, `rms_sensitivity_1000.json`: canonical 1,000-draw fixed sensitivities.
 - `results/unit_revision_fixed/fixed3d_contrast.json`, `pcoa_contrast.json`, `rms_sensitivity.json`: 100-draw convergence baselines.
 - `results/post_audit/simulation_mixed.json`: mixed-block-size mechanism benchmark with per-corpus and per-paper outputs.
+- `results/post_audit/simulation_fixed.json`, `simulation_fixed_100bblock.json`, and `simulation_fixed_100ac.json`: fixed \(n_s=8\) benchmark with frozen legacy corpora, independent Bblock streams across corpora, independent per-paper A/C streams, and nested 100-draw Bblock/A/C convergence runs.
+- `results/post_audit/simulation_spectral_diagnostics.json`: coherent/independent PCA spectra, retained-plane energy fractions, and large-block top-two variance contributions.
+- `results/unit_revision_fixed/ordination_diagnostics.json`: primary PCA/Jaccard spectra, size correlations, centroid distances, normalized radius, exact-size cliques, and the combined 8/10-row clique.
 - `results/unit_revision_fixed/ranking_summary.json` and `ranking_by_paper.csv`: A–Bstudy ranking diagnostics.
 - `results/unit_revision_fixed/sensitivity_full_curated_1000.json`: canonical 1,000-draw full-curated sensitivity.
 - `results/unit_revision_fixed/sensitivity_full_curated.json`: 100-draw full-curated convergence baseline.

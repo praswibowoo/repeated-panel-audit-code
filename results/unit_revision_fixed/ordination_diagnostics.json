@@ -1,0 +1,352 @@
+{
+  "source": "data/coverage_matrix_primary.csv",
+  "canonical_source": "results/unit_revision_fixed/convergence_1000.json",
+  "corpus": "primary",
+  "rows": 555,
+  "papers": 87,
+  "parameters": 42,
+  "dimensions": 4,
+  "seed": 42,
+  "eigenvalues": [
+    0.6934942735160855,
+    0.5275652348985636,
+    0.4473222528874509,
+    0.33338163116797903
+  ],
+  "explained_variance_ratio": [
+    0.15156935944116726,
+    0.11530408796540623,
+    0.09776626848002104,
+    0.07286352925365579
+  ],
+  "cumulative_explained_variance": [
+    0.15156935944116726,
+    0.2668734474065735,
+    0.3646397158865945,
+    0.4375032451402503
+  ],
+  "eigengaps": {
+    "lambda1_minus_lambda2": 0.16592903861752195,
+    "lambda2_minus_lambda3": 0.08024298201111263,
+    "lambda3_minus_lambda4": 0.11394062171947189
+  },
+  "paper_mean_spearman": {
+    "pc1_vs_density": {
+      "rho": 0.37697385242416565,
+      "p": 0.00031936767448489733
+    },
+    "pc2_vs_density": {
+      "rho": 0.6670234337618143,
+      "p": 1.7413724644601629e-12
+    },
+    "definition": "PCA scores and row density averaged within paper before Spearman correlation"
+  },
+  "size_diagnostics": {
+    "n": 74,
+    "rows_vs_log_ABstudy": {
+      "rho": 0.5977345813854054,
+      "p": 1.8788179473319215e-08
+    },
+    "rows_vs_density": {
+      "rho": 0.15345129405161947,
+      "p": 0.1917870090088808
+    },
+    "rows_vs_centroid_distance": {
+      "rho": 0.11238538483451828,
+      "p": 0.3404171992415363
+    },
+    "centroid_distance_definition": "Euclidean distance from each paper's unique coverage vector to the full-matrix row-weighted centroid"
+  },
+  "coordinate_radius": {
+    "evaluation_configurations": 92,
+    "unit_frobenius_rms_radius": 0.10425720702853739,
+    "median_focal_drift": 0.0010467825205053094,
+    "median_focal_drift_over_rms_radius": 0.010040385219784212
+  },
+  "exact_size_cliques": [
+    {
+      "rows": 2,
+      "papers": [
+        "B048",
+        "B083",
+        "B093",
+        "B119",
+        "B120",
+        "B127"
+      ],
+      "n_papers": 6,
+      "bstudy_donors": [
+        5
+      ],
+      "log_median": 0.2567383137544833,
+      "log_q25": 0.18958456136584345,
+      "log_q75": 0.30877879402463515,
+      "log_min": 0.1565326567364431,
+      "log_max": 0.3435115997103317
+    },
+    {
+      "rows": 3,
+      "papers": [
+        "B014",
+        "B080",
+        "B089",
+        "B092",
+        "B109",
+        "B115",
+        "B158",
+        "B173",
+        "B176",
+        "B180",
+        "B181",
+        "B213",
+        "B223"
+      ],
+      "n_papers": 13,
+      "bstudy_donors": [
+        12
+      ],
+      "log_median": 0.04691812657558776,
+      "log_q25": 0.007829897514238817,
+      "log_q75": 0.11120807487962577,
+      "log_min": -0.0060781332577177815,
+      "log_max": 0.12768633045676075
+    },
+    {
+      "rows": 4,
+      "papers": [
+        "B030",
+        "B062",
+        "B075",
+        "B078",
+        "B110",
+        "B125",
+        "B133",
+        "B138",
+        "B139",
+        "B148",
+        "B153",
+        "B154",
+        "B156",
+        "B159",
+        "B161",
+        "B168"
+      ],
+      "n_papers": 16,
+      "bstudy_donors": [
+        15
+      ],
+      "log_median": -0.09201245236372906,
+      "log_q25": -0.10786645263109158,
+      "log_q75": -0.05522433305479779,
+      "log_min": -0.1272276034789283,
+      "log_max": -0.027903282388531847
+    },
+    {
+      "rows": 5,
+      "papers": [
+        "B021",
+        "B031",
+        "B049",
+        "B055",
+        "B077",
+        "B079",
+        "B098",
+        "B108",
+        "B162",
+        "B164",
+        "B166",
+        "B187"
+      ],
+      "n_papers": 12,
+      "bstudy_donors": [
+        11
+      ],
+      "log_median": 0.15633188717722546,
+      "log_q25": -0.07339529936329711,
+      "log_q75": 0.37171526514197484,
+      "log_min": -0.08323212427285971,
+      "log_max": 0.41111607852321186
+    },
+    {
+      "rows": 6,
+      "papers": [
+        "B004",
+        "B015",
+        "B126",
+        "B131",
+        "B141",
+        "B203",
+        "B211",
+        "B214"
+      ],
+      "n_papers": 8,
+      "bstudy_donors": [
+        7
+      ],
+      "log_median": 0.7551397671203732,
+      "log_q25": 0.7277822505807485,
+      "log_q75": 0.7650594591851985,
+      "log_min": 0.7153032810022769,
+      "log_max": 0.8102151674584287
+    },
+    {
+      "rows": 7,
+      "papers": [
+        "B050",
+        "B076",
+        "B169"
+      ],
+      "n_papers": 3,
+      "bstudy_donors": [
+        2
+      ],
+      "log_median": 0.7461286030012231,
+      "log_q25": 0.6218837952328823,
+      "log_q75": 0.8442268084899944,
+      "log_min": 0.49763898746454155,
+      "log_max": 0.9423250139787657
+    },
+    {
+      "rows": 8,
+      "papers": [
+        "B007",
+        "B044",
+        "B086",
+        "B179"
+      ],
+      "n_papers": 4,
+      "bstudy_donors": [
+        3
+      ],
+      "log_median": 0.5976234012585167,
+      "log_q25": 0.437384034400305,
+      "log_q75": 0.761647460768699,
+      "log_min": 0.4320253354075597,
+      "log_max": 0.7783602377173564
+    },
+    {
+      "rows": 10,
+      "papers": [
+        "B091",
+        "B118",
+        "B144",
+        "B152",
+        "B163"
+      ],
+      "n_papers": 5,
+      "bstudy_donors": [
+        4
+      ],
+      "log_median": 0.9800345212512439,
+      "log_q25": 0.9684824813830547,
+      "log_q75": 1.3932712759627048,
+      "log_min": 0.9526638529701887,
+      "log_max": 1.423237099780061
+    },
+    {
+      "rows": 12,
+      "papers": [
+        "B006",
+        "B009",
+        "B012",
+        "B022",
+        "B106"
+      ],
+      "n_papers": 5,
+      "bstudy_donors": [
+        4
+      ],
+      "log_median": 1.1134821899729725,
+      "log_q25": 1.0842086435997664,
+      "log_q75": 1.178476737621199,
+      "log_min": 1.0839046471044225,
+      "log_max": 1.1836694215110621
+    },
+    {
+      "rows": 18,
+      "papers": [
+        "B002",
+        "B128"
+      ],
+      "n_papers": 2,
+      "bstudy_donors": [
+        1
+      ],
+      "log_median": 0.5409452293424364,
+      "log_q25": -0.1996566409145224,
+      "log_q75": 1.2815470995993952,
+      "log_min": -0.9402585111714812,
+      "log_max": 2.022148969856354
+    }
+  ],
+  "combined_exact_size_cliques": [
+    {
+      "rows": [
+        8,
+        10
+      ],
+      "n_papers": 9,
+      "bstudy_donors": [
+        3,
+        4
+      ],
+      "log_median": 0.9526638529701887,
+      "log_q25": 0.7560765351191466,
+      "log_q75": 0.9800345212512439,
+      "log_min": 0.4320253354075597,
+      "log_max": 1.423237099780061,
+      "component_cliques": [
+        {
+          "rows": 8,
+          "papers": [
+            "B007",
+            "B044",
+            "B086",
+            "B179"
+          ],
+          "n_papers": 4,
+          "bstudy_donors": [
+            3
+          ],
+          "log_median": 0.5976234012585167,
+          "log_q25": 0.437384034400305,
+          "log_q75": 0.761647460768699,
+          "log_min": 0.4320253354075597,
+          "log_max": 0.7783602377173564
+        },
+        {
+          "rows": 10,
+          "papers": [
+            "B091",
+            "B118",
+            "B144",
+            "B152",
+            "B163"
+          ],
+          "n_papers": 5,
+          "bstudy_donors": [
+            4
+          ],
+          "log_median": 0.9800345212512439,
+          "log_q25": 0.9684824813830547,
+          "log_q75": 1.3932712759627048,
+          "log_min": 0.9526638529701887,
+          "log_max": 1.423237099780061
+        }
+      ]
+    }
+  ],
+  "jaccard_pcoa": {
+    "method": "classical MDS on raw Jaccard dissimilarity",
+    "eigenvalue_tolerance": 1e-10,
+    "negative_eigenvalue_count": 52,
+    "most_negative_eigenvalue": -0.9302858562161226,
+    "leading_positive_eigenvalues": [
+      23.200459484119655,
+      15.358505432487775,
+      12.88002030837172,
+      10.00129449308087
+    ],
+    "negative_eigenvalue_sum": -14.677608949151189
+  }
+}

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANUSCRIPT = ROOT.parent / "p2-deletion-audit" / "source" / "manuscript" / "ees"
-RELEASE = "v1.14.0-2026-11-29"
+RELEASE = "v1.15.0-2026-11-30"
 CANONICAL_METHOD = "primary_2d_pca_1000"
 CANONICAL_DRAWS = 1000
 
@@ -42,6 +42,7 @@ CODE_DOCS = [
     "results/unit_revision_fixed/README.md",
     "RELEASE_UPLOAD.md",
     "docs/audit/REVISION_2026-11-29_V1.14_AUDIT.md",
+    "docs/audit/REVISION_2026-11-30_AUDIT.md",
 ]
 
 REQUIRED_CANONICAL = [
@@ -51,7 +52,7 @@ REQUIRED_CANONICAL = [
     "1.85",
     "0.66 in the full-curated corpus",
     "remained positive across the sensitivity runs",
-    "0.466",
+    "0.469",
     "Table S2b",
     "median zero in both corpora",
     "Panel G: sensitivity batch diagnostics",
@@ -74,15 +75,21 @@ REQUIRED_CANONICAL = [
     "simulation-only exact-size whole-paper control",
     "Evaluation geometry differs",
     "average ranks for ties",
-    "all-paper median",
+    "overall eligible-paper median",
     "Spearman $\\rho=0.33$",
     "Spearman correlation 0.70",
     "Spearman $\\rho=0.38$",
-    "$\\rho=0.66$",
+    "$\\rho=0.67$",
+    "0.746",
+    "0.953",
+    "nested per-paper donor streams",
+    "Pending author confirmation",
+    "code and binary coverage archive is pending",
 ]
 
 STALE_PATTERNS = [
     r"v1\.11\.0",
+    r"v1\.14\.0-2026-11-29",
     r"100-draw run is canonical",
     r"100-draw outputs remain canonical",
     r"median was 0\.13",
@@ -94,7 +101,6 @@ STALE_PATTERNS = [
     r"Spearman \$\\rho=0\.34\$",
     r"Spearman correlation 0\.71",
     r"Spearman \$\\rho=0\.37\$",
-    r"\$\\rho=0\.67\$",
     r"raw A\$-\$Bstudy and A\$-\$Bblock medians were 0\.17 and 0\.24",
     r"log medians were 0\.21 and 0\.23",
     r"direction reversed",
@@ -111,6 +117,8 @@ STALE_PATTERNS = [
     r"configuration-level Bblock or protocol C",
     r"two designs weight strata differently",
     r"must not be subtracted",
+    r"legacy 30-draw protocol",
+    r"no separate A/C",
 ]
 
 CODE_STALE_PATTERNS = [
@@ -147,10 +155,12 @@ def fail(message: str) -> None:
 def check_release_identity() -> None:
     for name, want in (
         ("RELEASE_ID.txt", RELEASE),
-        ("CITATION.cff", "version: 1.14.0"),
+        ("CITATION.cff", "version: 1.15.0"),
         ("README.md", RELEASE),
+        ("code/README.md", RELEASE),
         ("DATA_PROVENANCE.md", RELEASE),
         ("results/unit_revision_fixed/README.md", RELEASE),
+        ("RELEASE_UPLOAD.md", RELEASE),
     ):
         path = ROOT / name
         if not path.exists():
@@ -169,6 +179,10 @@ def check_canonical_outputs() -> None:
     balance = fixed / "control_balance.json"
     absolute = fixed / "absolute_drift_summary.json"
     simulation = ROOT / "results" / "post_audit" / "simulation_fixed.json"
+    simulation_bblock100 = ROOT / "results" / "post_audit" / "simulation_fixed_100bblock.json"
+    simulation_ac100 = ROOT / "results" / "post_audit" / "simulation_fixed_100ac.json"
+    simulation_spectra = ROOT / "results" / "post_audit" / "simulation_spectral_diagnostics.json"
+    ordination = fixed / "ordination_diagnostics.json"
     simulation_mixed = ROOT / "results" / "post_audit" / "simulation_mixed.json"
     simulation_mixed_100 = ROOT / "results" / "post_audit" / "simulation_mixed_100draw.json"
     ranking = fixed / "ranking_summary.json"
@@ -177,7 +191,7 @@ def check_canonical_outputs() -> None:
         fixed / "pcoa_contrast_1000.json",
         fixed / "rms_sensitivity_1000.json",
     ]
-    for path in (canonical, full_canonical, summary, summary_csv, balance, absolute, simulation, simulation_mixed, simulation_mixed_100, ranking, *sensitivity_1000):
+    for path in (canonical, full_canonical, summary, summary_csv, balance, absolute, ordination, simulation, simulation_bblock100, simulation_ac100, simulation_spectra, simulation_mixed, simulation_mixed_100, ranking, *sensitivity_1000):
         if not path.exists():
             fail(f"missing canonical output {path.relative_to(ROOT)}")
     if failures:
@@ -230,6 +244,21 @@ def check_canonical_outputs() -> None:
         fail("B169 donor diagnostics mismatch")
     if set(log.get("batch_diagnostics", {})) != set(log["methods"]):
         fail("batch diagnostics do not cover every method")
+    expected_batches = {
+        "primary_3d_pca": (0.235, 0.360, 0.047, 0.167),
+        "primary_jaccard_pcoa": (0.265, 0.420, -0.004, 0.082),
+        "primary_rms": (0.224, 0.360, -0.016, 0.136),
+        "full_curated_2d_pca_100": (0.151, 0.290, -0.051, 0.027),
+        "full_curated_2d_pca_1000": (0.146, 0.207, -0.0444, -0.0037),
+    }
+    for method, expected in expected_batches.items():
+        metrics = log["batch_diagnostics"][method]["sets"]["all_bstudy_eligible"]
+        got = (
+            metrics["ABstudy"]["min"], metrics["ABstudy"]["max"],
+            metrics["separate_median_gap"]["min"], metrics["separate_median_gap"]["max"],
+        )
+        if any(abs(float(a) - float(b)) > 5e-4 for a, b in zip(got, expected)):
+            fail(f"batch range mismatch for {method}: {got}")
 
     with summary_csv.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
@@ -244,6 +273,7 @@ def check_canonical_outputs() -> None:
                 f"{row['record_type']} {row['set']} {row['contrast']} "
                 f"{row['method']} draws={row['draws']}"
             )
+    for row in rows:
         if row["record_type"] == "donor_pool_paired" and row["method"] in {
             CANONICAL_METHOD, "full_curated_2d_pca_1000"
         }:
@@ -276,11 +306,64 @@ def check_canonical_outputs() -> None:
 
     sim = json.loads(simulation.read_text(encoding="utf-8"))
     paired = sim.get("H0_repeated", {}).get("paired_log_A_Bblock")
-    if not paired or abs(paired["median"] - 0.4664) > 5e-4:
+    if not paired or abs(paired["median"] - 0.46917328994941226) > 5e-4:
         fail("synthetic paired log A-Bblock summary missing or shifted")
+    if sim["design"].get("simulation_bblock_draws") != 30:
+        fail("canonical fixed simulation does not use 30 Bblock draws")
+    if "independent across corpora" not in sim["design"].get("simulation_bblock_seed_rule", ""):
+        fail("fixed simulation Bblock corpus-seed rule missing")
     per_corpus = sim.get("per_corpus", {}).get("H0_repeated", [])
     if len(per_corpus) != 100:
         fail("synthetic H0 per-corpus output is not length 100")
+    sim100 = json.loads(simulation_bblock100.read_text(encoding="utf-8"))
+    if sim100["design"].get("simulation_bblock_draws") != 100:
+        fail("fixed simulation Bblock convergence run is not 100 draws")
+    if "identical across A/C draw counts" not in sim100["design"].get("corpus_rule", ""):
+        fail("fixed simulation Bblock convergence corpus rule missing")
+    sim_ac100 = json.loads(simulation_ac100.read_text(encoding="utf-8"))
+    if sim_ac100["design"].get("draws") != 100 or sim_ac100["design"].get("simulation_bblock_draws") != 30:
+        fail("fixed simulation A/C convergence design mismatch")
+    if "identical across A/C draw counts" not in sim_ac100["design"].get("corpus_rule", ""):
+        fail("fixed simulation A/C convergence corpus rule missing")
+    for scenario in ("H0_repeated", "H1_planted", "IID_rows"):
+        for design in ("full_ratio", "collapsed_ratio"):
+            if abs(sim_ac100["ac30"][scenario][design]["median"] - sim[scenario][design]["median"]) > 1e-12:
+                fail(f"fixed simulation nested 30-draw mismatch: {scenario} {design}")
+    max_ac_shift = max(
+        abs(sim_ac100[scenario][design]["median"] - sim[scenario][design]["median"])
+        for scenario in ("H0_repeated", "H1_planted", "IID_rows")
+        for design in ("full_ratio", "collapsed_ratio")
+    )
+    if max_ac_shift > 0.025:
+        fail(f"fixed simulation A/C median shift too large: {max_ac_shift}")
+    ord_data = json.loads(ordination.read_text(encoding="utf-8"))
+    if abs(ord_data["paper_mean_spearman"]["pc2_vs_density"]["rho"] - 0.6670234337618143) > 1e-12:
+        fail("primary PC2-density correlation mismatch")
+    if abs(ord_data["size_diagnostics"]["rows_vs_log_ABstudy"]["rho"] - 0.5977345813854054) > 1e-12:
+        fail("row-count/log-contrast correlation mismatch")
+    if abs(ord_data["size_diagnostics"]["rows_vs_density"]["rho"] - 0.15345129405161947) > 1e-12:
+        fail("row-count/density correlation mismatch")
+    if abs(ord_data["size_diagnostics"]["rows_vs_centroid_distance"]["rho"] - 0.11238538483451828) > 1e-12:
+        fail("row-count/centroid-distance correlation mismatch")
+    if abs(ord_data["coordinate_radius"]["unit_frobenius_rms_radius"] - 1 / (92 ** 0.5)) > 1e-12:
+        fail("unit-Frobenius RMS radius identity mismatch")
+    if ord_data["jaccard_pcoa"].get("eigenvalue_tolerance") != 1e-10:
+        fail("Jaccard negative-eigenvalue tolerance is not explicit")
+    if ord_data["jaccard_pcoa"].get("negative_eigenvalue_count") != 52:
+        fail("Jaccard negative-eigenvalue count mismatch")
+    if abs(ord_data["combined_exact_size_cliques"][0]["log_median"] - 0.9526638529701887) > 1e-12:
+        fail("combined 8/10-row clique median mismatch")
+    spectra = json.loads(simulation_spectra.read_text(encoding="utf-8"))
+    if spectra["design"].get("replicates") != 100:
+        fail("simulation spectral diagnostics are not based on 100 replicates")
+    coherent = spectra["scenarios"]["coherent_single_configuration"]
+    independent = spectra["scenarios"]["independent_rows"]
+    if coherent["mean_top2_energy_fraction_by_size"]["2"] >= coherent["mean_top2_energy_fraction_by_size"]["16"]:
+        fail("coherent retained-plane energy does not increase with block size")
+    if abs(coherent["mean_top2_variance_fraction_from_12_16_row_blocks"] - 0.7467232758118894) > 1e-12:
+        fail("coherent large-block spectral contribution mismatch")
+    if max(independent["mean_top2_energy_fraction_by_size"].values()) - min(independent["mean_top2_energy_fraction_by_size"].values()) > 0.01:
+        fail("independent-row retained-plane energy is unexpectedly size-dependent")
     mixed = json.loads(simulation_mixed.read_text(encoding="utf-8"))
     if mixed["design"]["replicates"] != 100 or mixed["design"]["block_sizes"] != [2, 4, 6, 8, 12, 16]:
         fail("mixed-block-size simulation design mismatch")
@@ -331,7 +414,7 @@ def scan_manuscript(manuscript: Path) -> None:
                     continue
                 fail(f"{name}:{lineno}: stale headline pattern {pattern!r}")
         if RELEASE not in text and name in {"main.tex", "title_page.tex", "cover_letter.md", "README.md", "SI_SOURCE_INDEX.md", "PRIMARY_ESTIMATES.md"}:
-            fail(f"{name}: missing v1.12.1 release reference")
+            fail(f"{name}: missing {RELEASE} release reference")
         if "v1.11.0" in text or "v1.12.0-2026-11-29" in text:
             fail(f"{name}: stale prior-release reference")
 

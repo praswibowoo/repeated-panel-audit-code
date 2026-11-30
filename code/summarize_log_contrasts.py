@@ -206,6 +206,18 @@ def build_case_diagnostics(primary: dict, full: dict) -> dict:
     return result
 
 
+def batch_a_ratio(data: dict, paper: str, start: int, size: int) -> float:
+    """Canonical ratio-of-medians A ratio for one stored draw batch."""
+    drifts = np.asarray(
+        data["per_paper_control_drifts"]["A"][paper][start:start + size],
+        dtype=float,
+    )
+    control_median = float(np.median(drifts))
+    if control_median <= 0:
+        raise ValueError(f"non-positive batched A control median for {paper}")
+    return float(data["per_paper_block_drift"]["A"][paper] / control_median)
+
+
 def batch_summary(data: dict, papers: list[str], control: str, batch_size: int) -> dict:
     """Distribution of per-batch median log contrasts from stored A draws."""
     if not papers:
@@ -217,9 +229,7 @@ def batch_summary(data: dict, papers: list[str], control: str, batch_size: int) 
     for start in range(0, draws, batch_size):
         values = []
         for p in papers:
-            sampled_a = float(np.median(np.asarray(
-                data["per_paper_draws"]["A"][p][start:start + batch_size], dtype=float
-            )))
+            sampled_a = batch_a_ratio(data, p, start, batch_size)
             values.append(float(np.log(sampled_a / data["per_paper"][control][p])))
         batch_medians.append(float(np.median(values)))
     return {
@@ -244,9 +254,7 @@ def batch_gap_summary(data: dict, papers: list[str], batch_size: int) -> dict:
     gaps = []
     for start in range(0, draws, batch_size):
         a_medians = {
-            p: float(np.median(np.asarray(
-                data["per_paper_draws"]["A"][p][start:start + batch_size], dtype=float
-            )))
+            p: batch_a_ratio(data, p, start, batch_size)
             for p in papers
         }
         l_study = [np.log(a_medians[p] / data["per_paper"]["Bstudy"][p]) for p in papers]
